@@ -6252,6 +6252,7 @@ body.layout-legacy {
   <p>© 2026 Rhymo. All rights reserved.</p>
   <p style="margin-top: 6px; opacity: 0.75;">Official Rhymo website · Not affiliated with Discord Inc.</p>
   <p style="margin-top: 6px; opacity: 0.65;">This is the only official Rhymo site. Copies or impersonators are not authorized.</p>
+  <p style="margin-top: 10px;"><a href="https://rhymoapp.github.io/rhymo-docs/" target="_blank" rel="noopener noreferrer">Documentation</a></p>
 </footer>
 
 </div></main>
@@ -6383,6 +6384,27 @@ function showPage(id, push = true) {
   }
 }
 
+
+function appendDocsNavLink(container) {
+  if (!container) return;
+  if (container.querySelector("[data-docs-link]")) return;
+  const label = document.createElement("div");
+  label.className = "nav-label";
+  label.textContent = "Docs";
+  label.setAttribute("data-docs-link", "1");
+  const a = document.createElement("a");
+  a.className = "navbtn";
+  a.href = "https://rhymoapp.github.io/rhymo-docs/";
+  a.target = "_blank";
+  a.rel = "noopener noreferrer";
+  a.textContent = "Documentation";
+  a.setAttribute("data-docs-link", "1");
+  a.style.display = "block";
+  a.style.textDecoration = "none";
+  container.appendChild(label);
+  container.appendChild(a);
+}
+
 function buildNav(container) {
   if (!container) return;
   container.innerHTML = "";
@@ -6487,8 +6509,8 @@ function buildNav(container) {
 }
 
 
-buildNav($("sidebar"));
-buildNav($("drawer"));
+buildNav($("sidebar")); appendDocsNavLink($("sidebar"));
+buildNav($("drawer")); appendDocsNavLink($("drawer"));
 
 function openDrawer() {
   $("drawer")?.classList.add("open");
@@ -8914,8 +8936,8 @@ async function checkOwner() {
   // Rebuild drawer so Owner → Make Promo Codes only appears for you
   try {
     if (typeof buildNav === "function") {
-      if ($("sidebar")) buildNav($("sidebar"));
-      if ($("drawer")) buildNav($("drawer"));
+      if ($("sidebar")) { buildNav($("sidebar")); appendDocsNavLink($("sidebar")); }
+      if ($("drawer")) { buildNav($("drawer")); appendDocsNavLink($("drawer")); }
     }
   } catch (e) {}
   // If a non-owner somehow lands on promo-codes, send them home
