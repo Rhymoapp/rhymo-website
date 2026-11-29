@@ -3960,42 +3960,44 @@ img.lp-mascot,
   flex-direction: column;
 }
 
-/* Docs book icon in menu corner */
-#drawer, #sidebar {
-  position: relative;
+/* Docs book icon: corner of drawer/sidebar menu only */
+#drawer,
+#sidebar {
+  position: relative !important;
 }
 .docs-corner {
-  position: sticky;
-  bottom: 12px;
-  margin-top: 18px;
-  display: flex;
-  justify-content: flex-end;
-  padding: 0 10px 8px;
-  pointer-events: none;
+  position: absolute !important;
+  right: 12px !important;
+  bottom: 16px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: block !important;
+  pointer-events: none !important;
+  z-index: 20 !important;
 }
 .docs-corner a {
-  pointer-events: auto;
-  width: 48px;
-  height: 48px;
-  border-radius: 14px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: transparent;
-  border: none;
-  box-shadow: none;
-  transition: transform 0.15s ease, opacity 0.15s ease;
-  opacity: 0.92;
+  pointer-events: auto !important;
+  width: 44px !important;
+  height: 44px !important;
+  border-radius: 12px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: rgba(18, 12, 32, 0.55) !important;
+  border: 1px solid rgba(167, 139, 250, 0.25) !important;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.35) !important;
+  opacity: 0.95 !important;
+  transition: transform 0.15s ease, opacity 0.15s ease !important;
 }
 .docs-corner a:hover {
-  transform: translateY(-2px);
-  opacity: 1;
+  transform: translateY(-2px) !important;
+  opacity: 1 !important;
 }
 .docs-corner img {
-  width: 30px;
-  height: 30px;
-  object-fit: contain;
-  display: block;
+  width: 28px !important;
+  height: 28px !important;
+  object-fit: contain !important;
+  display: block !important;
 }
 
 #drawer .navbtn-parent,
@@ -6428,6 +6430,8 @@ function showPage(id, push = true) {
 
 function appendDocsNavLink(container) {
   if (!container) return;
+  // Only pin icon inside the nav menus, never the page body
+  if (container.id !== "drawer" && container.id !== "sidebar") return;
   if (container.querySelector("[data-docs-link]")) return;
   const wrap = document.createElement("div");
   wrap.className = "docs-corner";
@@ -6441,8 +6445,8 @@ function appendDocsNavLink(container) {
   const img = document.createElement("img");
   img.src = "docs-book-icon.png";
   img.alt = "Docs";
-  img.width = 30;
-  img.height = 30;
+  img.width = 28;
+  img.height = 28;
   a.appendChild(img);
   wrap.appendChild(a);
   container.appendChild(wrap);
@@ -8979,8 +8983,8 @@ async function checkOwner() {
   // Rebuild drawer so Owner → Make Promo Codes only appears for you
   try {
     if (typeof buildNav === "function") {
-      if ($("sidebar")) { buildNav($("sidebar")); appendDocsNavLink($("sidebar")); }
-      if ($("drawer")) { buildNav($("drawer")); appendDocsNavLink($("drawer")); }
+      if ($("sidebar")) { buildNav($("sidebar")); }
+      if ($("drawer")) { buildNav($("drawer")); }
     }
   } catch (e) {}
   // If a non-owner somehow lands on promo-codes, send them home
