@@ -3959,47 +3959,6 @@ img.lp-mascot,
   display: flex;
   flex-direction: column;
 }
-
-/* Docs book icon: corner of drawer/sidebar menu only */
-#drawer,
-#sidebar {
-  position: relative !important;
-}
-.docs-corner {
-  position: absolute !important;
-  right: 12px !important;
-  bottom: 16px !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  display: block !important;
-  pointer-events: none !important;
-  z-index: 20 !important;
-}
-.docs-corner a {
-  pointer-events: auto !important;
-  width: 44px !important;
-  height: 44px !important;
-  border-radius: 12px !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  background: rgba(18, 12, 32, 0.55) !important;
-  border: 1px solid rgba(167, 139, 250, 0.25) !important;
-  box-shadow: 0 6px 18px rgba(0,0,0,0.35) !important;
-  opacity: 0.95 !important;
-  transition: transform 0.15s ease, opacity 0.15s ease !important;
-}
-.docs-corner a:hover {
-  transform: translateY(-2px) !important;
-  opacity: 1 !important;
-}
-.docs-corner img {
-  width: 28px !important;
-  height: 28px !important;
-  object-fit: contain !important;
-  display: block !important;
-}
-
 #drawer .navbtn-parent,
 .sidebar .navbtn-parent {
   display: flex !important;
@@ -6427,31 +6386,6 @@ function showPage(id, push = true) {
 
 
 
-
-function appendDocsNavLink(container) {
-  if (!container) return;
-  // Only pin icon inside the nav menus, never the page body
-  if (container.id !== "drawer" && container.id !== "sidebar") return;
-  if (container.querySelector("[data-docs-link]")) return;
-  const wrap = document.createElement("div");
-  wrap.className = "docs-corner";
-  wrap.setAttribute("data-docs-link", "1");
-  const a = document.createElement("a");
-  a.href = "https://rhymoapp.github.io/rhymo-docs/";
-  a.target = "_blank";
-  a.rel = "noopener noreferrer";
-  a.title = "Documentation";
-  a.setAttribute("aria-label", "Open Rhymo documentation");
-  const img = document.createElement("img");
-  img.src = "docs-book-icon.png";
-  img.alt = "Docs";
-  img.width = 28;
-  img.height = 28;
-  a.appendChild(img);
-  wrap.appendChild(a);
-  container.appendChild(wrap);
-}
-
 function buildNav(container) {
   if (!container) return;
   container.innerHTML = "";
@@ -6553,11 +6487,30 @@ function buildNav(container) {
       container.appendChild(btn);
     });
   });
+
+  if (!container.querySelector("[data-docs-nav]")) {
+    const docsLabel = document.createElement("div");
+    docsLabel.className = "nav-label";
+    docsLabel.textContent = "Docs";
+    docsLabel.setAttribute("data-docs-nav", "1");
+    const docsLink = document.createElement("a");
+    docsLink.className = "navbtn";
+    docsLink.href = "https://rhymoapp.github.io/rhymo-docs/";
+    docsLink.target = "_blank";
+    docsLink.rel = "noopener noreferrer";
+    docsLink.setAttribute("data-docs-nav", "1");
+    docsLink.innerHTML = '<img src="docs-book-icon.png" alt="" width="18" height="18" style="width:18px;height:18px;object-fit:contain;margin-right:8px;vertical-align:middle;">Documentation';
+    docsLink.style.display = "flex";
+    docsLink.style.alignItems = "center";
+    docsLink.style.textDecoration = "none";
+    container.appendChild(docsLabel);
+    container.appendChild(docsLink);
+  }
 }
 
 
-buildNav($("sidebar")); appendDocsNavLink($("sidebar"));
-buildNav($("drawer")); appendDocsNavLink($("drawer"));
+buildNav($("sidebar"));
+buildNav($("drawer"));
 
 function openDrawer() {
   $("drawer")?.classList.add("open");
