@@ -6468,6 +6468,7 @@ const pages = [
   ["commands", "Command Explorer"],
   ["help", "Help Center"],
   ["changelog", "Changelog"],
+  ["discovery", "Server Discovery"],
   ["language", "Language Settings"],
   ["settings", "Settings"],
   ["promo-codes", "Make Promo Codes"],
@@ -6589,7 +6590,7 @@ function buildNav(container) {
         ]
       }
     },
-    { label: "Info", items: ["notifications", "help", "changelog"] },
+    { label: "Info", items: ["notifications", "help", "changelog", "discovery"] },
     { label: "Account", items: ["settings", "language", "terms", "privacy"] }
   ];
   // Owner-only drawer section (never shown to other users)
@@ -11535,6 +11536,15 @@ async function loadDiscovery() {
         : `<div class="fallback">${esc((s.name || "?").slice(0, 1))}</div>`;
       const when = s.lastBumpAt ? new Date(s.lastBumpAt).toLocaleString() : "";
       const members = typeof s.memberCount === "number" ? s.memberCount.toLocaleString() : "-";
+      const desc = s.description
+        ? `<p class="meta" style="margin:0;line-height:1.4;">${esc(s.description)}</p>`
+        : `<p class="meta" style="margin:0;">No description set.</p>`;
+      const ownerIcon = s.ownerAvatar
+        ? `<img src="${esc(s.ownerAvatar)}" alt="" width="22" height="22" style="width:22px;height:22px;border-radius:50%;object-fit:cover;">`
+        : "";
+      const ownerLine = s.ownerTag
+        ? `<div class="meta" style="display:flex;align-items:center;gap:8px;">${ownerIcon}<span>Owner · ${esc(s.ownerTag)}</span></div>`
+        : "";
       card.innerHTML = `
         <div class="discovery-card-head">
           ${icon}
@@ -11543,6 +11553,8 @@ async function loadDiscovery() {
             <div class="meta">${esc(members)} members${when ? " · bumped " + esc(when) : ""}</div>
           </div>
         </div>
+        ${desc}
+        ${ownerLine}
         <a class="join" href="${esc(s.inviteUrl || "#")}" target="_blank" rel="noopener noreferrer">Join server</a>
       `;
       grid.appendChild(card);
