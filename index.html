@@ -5265,6 +5265,68 @@ footer {
 }
 /* ===== end glow-up layer ===== */
 
+
+/* Server discovery */
+.discovery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+.discovery-card {
+  background: var(--surface, rgba(18,14,32,0.88));
+  border: 1px solid rgba(183,148,246,0.18);
+  border-radius: 18px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: 0 14px 40px rgba(0,0,0,0.28);
+}
+.discovery-card-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.discovery-card-head img {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  object-fit: cover;
+  background: rgba(0,0,0,0.25);
+}
+.discovery-card-head .fallback {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  font-weight: 750;
+  background: rgba(139,124,255,0.2);
+  color: #efe7ff;
+}
+.discovery-card h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+.discovery-card .meta {
+  color: var(--muted, #b9accf);
+  font-size: 13px;
+}
+.discovery-card .join {
+  margin-top: auto;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #8b7cff, #b794f6);
+  color: #120a22;
+  font-weight: 700;
+  text-decoration: none;
+}
+.discovery-card .join:hover { filter: brightness(1.05); text-decoration: none; }
+
 </style>
 </head>
 <body class="session-checking layout-legacy">
@@ -6014,6 +6076,20 @@ footer {
 
 
 
+
+<section class="page" id="page-discovery">
+  <div class="eyebrow">Discover</div>
+  <h1>Server discovery</h1>
+  <p class="muted">Servers bumped with <strong>/bump server</strong> show up here. Newest bumps first.</p>
+  <div class="panel" style="margin-top:14px;">
+    <div class="row" style="justify-content:space-between;gap:10px;flex-wrap:wrap;">
+      <p class="muted" id="discoveryStatus">Loading discovery…</p>
+      <button type="button" class="btn" id="discoveryRefreshBtn">Refresh</button>
+    </div>
+    <div id="discoveryGrid" class="discovery-grid"></div>
+  </div>
+</section>
+
 <section class="page" id="page-settings">
   <div class="eyebrow">Account</div><h1>Settings</h1><p class="sub">Your account, accent color, language, and the invite link to add Rhymo.</p>
   <div class="grid">
@@ -6596,6 +6672,26 @@ function buildNav(container) {
       container.appendChild(btn);
     });
   });
+
+  
+  if (!container.querySelector("[data-discovery-nav]")) {
+    const dLabel = document.createElement("div");
+    dLabel.className = "nav-label";
+    dLabel.textContent = "Discover";
+    dLabel.setAttribute("data-discovery-nav", "1");
+    const dLink = document.createElement("button");
+    dLink.type = "button";
+    dLink.className = "navbtn";
+    dLink.setAttribute("data-discovery-nav", "1");
+    dLink.textContent = "Server Discovery";
+    dLink.addEventListener("click", () => {
+      if (typeof showPage === "function") showPage("discovery");
+      const drawer = document.getElementById("drawer");
+      if (drawer) drawer.classList.remove("open");
+    });
+    container.appendChild(dLabel);
+    container.appendChild(dLink);
+  }
 
   if (!container.querySelector("[data-docs-nav]")) {
     const docsLabel = document.createElement("div");
@@ -11401,6 +11497,76 @@ document.getElementById("promoCodeInput")?.addEventListener("keydown", (e) => {
   }
   if (document.readyState === "complete") refreshPremiumStatus();
   else window.addEventListener("load", () => setTimeout(refreshPremiumStatus, 500));
+})();
+
+</script>
+<script>
+
+/* ===== Server discovery ===== */
+async function loadDiscovery() {
+  const grid = document.getElementById("discoveryGrid");
+  const status = document.getElementById("discoveryStatus");
+  if (!grid) return;
+  if (status) status.textContent = "Loading discovery…";
+  grid.innerHTML = "";
+  try {
+    const response = await request("/api/discovery");
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      if (status) status.textContent = data.error || "Could not load discovery.";
+      return;
+    }
+    const servers = Array.isArray(data.servers) ? data.servers : [];
+    if (!servers.length) {
+      if (status) status.textContent = "No bumped servers yet. Use /bump server in Discord.";
+      return;
+    }
+    if (status) status.textContent = servers.length + " server" + (servers.length === 1 ? "" : "s") + " listed.";
+    const esc = (s) => String(s || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+    for (const s of servers) {
+      const card = document.createElement("article");
+      card.className = "discovery-card";
+      const icon = s.icon
+        ? `<img src="${esc(s.icon)}" alt="" width="48" height="48">`
+        : `<div class="fallback">${esc((s.name || "?").slice(0, 1))}</div>`;
+      const when = s.lastBumpAt ? new Date(s.lastBumpAt).toLocaleString() : "";
+      const members = typeof s.memberCount === "number" ? s.memberCount.toLocaleString() : "-";
+      card.innerHTML = `
+        <div class="discovery-card-head">
+          ${icon}
+          <div>
+            <h3>${esc(s.name || "Server")}</h3>
+            <div class="meta">${esc(members)} members${when ? " · bumped " + esc(when) : ""}</div>
+          </div>
+        </div>
+        <a class="join" href="${esc(s.inviteUrl || "#")}" target="_blank" rel="noopener noreferrer">Join server</a>
+      `;
+      grid.appendChild(card);
+    }
+  } catch (e) {
+    console.error(e);
+    if (status) status.textContent = "Could not load discovery.";
+  }
+}
+
+document.getElementById("discoveryRefreshBtn")?.addEventListener("click", () => loadDiscovery());
+
+(function(){
+  const orig = window.showPage;
+  if (typeof orig === "function") {
+    window.showPage = function(id) {
+      const r = orig.apply(this, arguments);
+      if (id === "discovery") loadDiscovery();
+      return r;
+    };
+  }
+  if (location.hash.replace(/^#/, "") === "discovery") {
+    window.addEventListener("load", () => setTimeout(loadDiscovery, 300));
+  }
 })();
 
 </script>
