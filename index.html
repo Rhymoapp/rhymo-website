@@ -5168,6 +5168,103 @@ body.layout-legacy {
   font-size: 13px;
 }
 .antinuke-name { font-weight: 500; }
+
+/* ===== Rhymo glow-up layer (visual only) ===== */
+:root {
+  --bg: #09060f;
+  --surface: rgba(18, 14, 32, 0.88);
+  --surface-2: rgba(26, 20, 44, 0.92);
+  --text: #f6f2ff;
+  --muted: #b9accf;
+  --accent: #b794f6;
+  --accent-2: #8b7cff;
+  --border: rgba(183, 148, 246, 0.2);
+  --shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+  --glow: 0 0 40px rgba(139, 124, 255, 0.22);
+}
+body {
+  background:
+    radial-gradient(1100px 520px at 12% -8%, rgba(139, 124, 255, 0.2), transparent 55%),
+    radial-gradient(900px 480px at 100% 0%, rgba(183, 148, 246, 0.1), transparent 50%),
+    var(--bg) !important;
+  color: var(--text);
+}
+.topbar {
+  background: rgba(10, 8, 18, 0.72) !important;
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  border-bottom: 1px solid rgba(183, 148, 246, 0.16) !important;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28);
+}
+.btn, button.btn, a.btn {
+  border-radius: 14px !important;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease, border-color 0.15s ease !important;
+}
+.btn:hover, button.btn:hover, a.btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px rgba(139, 124, 255, 0.18);
+}
+.btn.primary, .btn-primary, button.primary {
+  background: linear-gradient(135deg, #8b7cff, #b794f6) !important;
+  border-color: transparent !important;
+  color: #120a22 !important;
+  box-shadow: 0 10px 28px rgba(139, 124, 255, 0.28);
+}
+.panel, .box, .section-card, .stat-card, .status-card, .notice, .embed-preview, .server-card {
+  background: var(--surface) !important;
+  border: 1px solid rgba(183, 148, 246, 0.16) !important;
+  border-radius: 18px !important;
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(10px);
+}
+#drawer, #sidebar {
+  background: rgba(10, 8, 18, 0.96) !important;
+  border-right: 1px solid rgba(183, 148, 246, 0.16) !important;
+  backdrop-filter: blur(14px);
+}
+.navbtn, .nav-btn, #drawer a.navbtn, #sidebar a.navbtn {
+  border-radius: 12px !important;
+  transition: background 0.15s ease, transform 0.12s ease !important;
+}
+.navbtn:hover, #drawer a.navbtn:hover, #sidebar a.navbtn:hover {
+  background: rgba(183, 148, 246, 0.12) !important;
+}
+.nav-label {
+  letter-spacing: 0.08em !important;
+  color: var(--muted) !important;
+}
+.page-home-guns .guns-stage,
+.guns-stage {
+  border-radius: 28px !important;
+  border: 1px solid rgba(183, 148, 246, 0.18) !important;
+  box-shadow: var(--glow), var(--shadow);
+  overflow: hidden;
+}
+.guns-avatar {
+  box-shadow: 0 0 0 3px rgba(183, 148, 246, 0.35), 0 16px 40px rgba(0, 0, 0, 0.4) !important;
+}
+h1, h2, h3 {
+  letter-spacing: -0.02em;
+}
+.muted, .text-muted {
+  color: var(--muted) !important;
+}
+input, select, textarea {
+  border-radius: 12px !important;
+  border: 1px solid rgba(183, 148, 246, 0.18) !important;
+  background: rgba(0, 0, 0, 0.25) !important;
+  color: var(--text) !important;
+}
+input:focus, select:focus, textarea:focus {
+  outline: none !important;
+  border-color: rgba(183, 148, 246, 0.5) !important;
+  box-shadow: 0 0 0 3px rgba(139, 124, 255, 0.18) !important;
+}
+footer {
+  color: var(--muted) !important;
+}
+/* ===== end glow-up layer ===== */
+
 </style>
 </head>
 <body class="session-checking layout-legacy">
