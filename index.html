@@ -5266,6 +5266,27 @@ footer {
 /* ===== end glow-up layer ===== */
 
 
+
+.discovery-pager-btn {
+  min-width: 40px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(183,148,246,0.22);
+  background: rgba(18,14,32,0.88);
+  color: var(--text, #f6f2ff);
+  font-weight: 650;
+  cursor: pointer;
+}
+.discovery-pager-btn.active {
+  background: linear-gradient(135deg, #8b7cff, #b794f6);
+  color: #120a22;
+  border-color: transparent;
+}
+.discovery-pager-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
 /* Server discovery */
 .discovery-grid {
   display: grid;
@@ -6087,6 +6108,7 @@ footer {
       <button type="button" class="btn" id="discoveryRefreshBtn">Refresh</button>
     </div>
     <div id="discoveryGrid" class="discovery-grid"></div>
+    <div id="discoveryPager" class="row" style="margin-top:16px;justify-content:center;gap:10px;flex-wrap:wrap;align-items:center;"></div>
   </div>
 </section>
 
@@ -11503,69 +11525,144 @@ document.getElementById("promoCodeInput")?.addEventListener("keydown", (e) => {
 </script>
 <script>
 
+
 /* ===== Server discovery ===== */
-async function loadDiscovery() {
+const DISCOVERY_PAGE_SIZE = 10;
+let discoveryCache = [];
+let discoveryPage = 1;
+
+function renderDiscoveryPage(page) {
   const grid = document.getElementById("discoveryGrid");
   const status = document.getElementById("discoveryStatus");
+  const pager = document.getElementById("discoveryPager");
   if (!grid) return;
-  if (status) status.textContent = "Loading discovery…";
+
+  const total = discoveryCache.length;
+  const totalPages = Math.max(1, Math.ceil(total / DISCOVERY_PAGE_SIZE));
+  discoveryPage = Math.min(Math.max(1, page || 1), totalPages);
+
+  const start = (discoveryPage - 1) * DISCOVERY_PAGE_SIZE;
+  const slice = discoveryCache.slice(start, start + DISCOVERY_PAGE_SIZE);
+
   grid.innerHTML = "";
-  try {
-    const response = await request("/api/discovery");
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok) {
-      if (status) status.textContent = data.error || "Could not load discovery.";
-      return;
-    }
-    const servers = Array.isArray(data.servers) ? data.servers : [];
-    if (!servers.length) {
-      if (status) status.textContent = "No bumped servers yet. Use /bump server in Discord.";
-      return;
-    }
-    if (status) status.textContent = servers.length + " server" + (servers.length === 1 ? "" : "s") + " listed.";
-    const esc = (s) => String(s || "")
+  if (!total) {
+    if (status) status.textContent = "No bumped servers yet. Use /bump server in Discord.";
+    if (pager) pager.innerHTML = "";
+    return;
+  }
+
+  if (status) {
+    status.textContent =
+      total +
+      " server" +
+      (total === 1 ? "" : "s") +
+      " · page " +
+      discoveryPage +
+      " of " +
+      totalPages +
+      " · newest bumps first";
+  }
+
+  const esc = (s) =>
+    String(s || "")
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
-    for (const s of servers) {
-      const card = document.createElement("article");
-      card.className = "discovery-card";
-      const icon = s.icon
-        ? `<img src="${esc(s.icon)}" alt="" width="48" height="48">`
-        : `<div class="fallback">${esc((s.name || "?").slice(0, 1))}</div>`;
-      const when = s.lastBumpAt ? new Date(s.lastBumpAt).toLocaleString() : "";
-      const members = typeof s.memberCount === "number" ? s.memberCount.toLocaleString() : "-";
-      const desc = s.description
-        ? `<p class="meta" style="margin:0;line-height:1.4;">${esc(s.description)}</p>`
-        : `<p class="meta" style="margin:0;">No description set.</p>`;
-      const ownerIcon = s.ownerAvatar
-        ? `<img src="${esc(s.ownerAvatar)}" alt="" width="22" height="22" style="width:22px;height:22px;border-radius:50%;object-fit:cover;">`
-        : "";
-      const ownerLine = s.ownerTag
-        ? `<div class="meta" style="display:flex;align-items:center;gap:8px;">${ownerIcon}<span>Owner · ${esc(s.ownerTag)}</span></div>`
-        : "";
-      card.innerHTML = `
-        <div class="discovery-card-head">
-          ${icon}
-          <div>
-            <h3>${esc(s.name || "Server")}</h3>
-            <div class="meta">${esc(members)} members${when ? " · bumped " + esc(when) : ""}</div>
-          </div>
+
+  for (const s of slice) {
+    const card = document.createElement("article");
+    card.className = "discovery-card";
+    const icon = s.icon
+      ? `<img src="${esc(s.icon)}" alt="" width="48" height="48">`
+      : `<div class="fallback">${esc((s.name || "?").slice(0, 1))}</div>`;
+    const when = s.lastBumpAt ? new Date(s.lastBumpAt).toLocaleString() : "";
+    const members =
+      typeof s.memberCount === "number" ? s.memberCount.toLocaleString() : "-";
+    const desc = s.description
+      ? `<p class="meta" style="margin:0;line-height:1.4;">${esc(s.description)}</p>`
+      : `<p class="meta" style="margin:0;">No description set.</p>`;
+    const ownerIcon = s.ownerAvatar
+      ? `<img src="${esc(s.ownerAvatar)}" alt="" width="22" height="22" style="width:22px;height:22px;border-radius:50%;object-fit:cover;">`
+      : "";
+    const ownerLine = s.ownerTag
+      ? `<div class="meta" style="display:flex;align-items:center;gap:8px;">${ownerIcon}<span>Owner · ${esc(s.ownerTag)}</span></div>`
+      : "";
+    card.innerHTML = `
+      <div class="discovery-card-head">
+        ${icon}
+        <div>
+          <h3>${esc(s.name || "Server")}</h3>
+          <div class="meta">${esc(members)} members${when ? " · bumped " + esc(when) : ""}</div>
         </div>
-        ${desc}
-        ${ownerLine}
-        <a class="join" href="${esc(s.inviteUrl || "#")}" target="_blank" rel="noopener noreferrer">Join server</a>
-      `;
-      grid.appendChild(card);
+      </div>
+      ${desc}
+      ${ownerLine}
+      <a class="join" href="${esc(s.inviteUrl || "#")}" target="_blank" rel="noopener noreferrer">Join server</a>
+    `;
+    grid.appendChild(card);
+  }
+
+  if (!pager) return;
+  pager.innerHTML = "";
+  if (totalPages <= 1) return;
+
+  const prev = document.createElement("button");
+  prev.type = "button";
+  prev.className = "discovery-pager-btn";
+  prev.textContent = "Prev";
+  prev.disabled = discoveryPage <= 1;
+  prev.addEventListener("click", () => renderDiscoveryPage(discoveryPage - 1));
+  pager.appendChild(prev);
+
+  // Show compact page numbers (window around current)
+  const windowSize = 5;
+  let from = Math.max(1, discoveryPage - Math.floor(windowSize / 2));
+  let to = Math.min(totalPages, from + windowSize - 1);
+  from = Math.max(1, to - windowSize + 1);
+  for (let n = from; n <= to; n++) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "discovery-pager-btn" + (n === discoveryPage ? " active" : "");
+    btn.textContent = String(n);
+    btn.addEventListener("click", () => renderDiscoveryPage(n));
+    pager.appendChild(btn);
+  }
+
+  const next = document.createElement("button");
+  next.type = "button";
+  next.className = "discovery-pager-btn";
+  next.textContent = "Next";
+  next.disabled = discoveryPage >= totalPages;
+  next.addEventListener("click", () => renderDiscoveryPage(discoveryPage + 1));
+  pager.appendChild(next);
+}
+
+async function loadDiscovery() {
+  const status = document.getElementById("discoveryStatus");
+  if (status) status.textContent = "Loading discovery…";
+  try {
+    const response = await request("/api/discovery");
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      discoveryCache = [];
+      if (status) status.textContent = data.error || "Could not load discovery.";
+      renderDiscoveryPage(1);
+      return;
     }
+    // API already returns newest first
+    discoveryCache = Array.isArray(data.servers) ? data.servers : [];
+    renderDiscoveryPage(1);
   } catch (e) {
     console.error(e);
+    discoveryCache = [];
     if (status) status.textContent = "Could not load discovery.";
+    renderDiscoveryPage(1);
   }
 }
 
 document.getElementById("discoveryRefreshBtn")?.addEventListener("click", () => loadDiscovery());
+
 
 (function(){
   const orig = window.showPage;
