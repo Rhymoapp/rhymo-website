@@ -5547,6 +5547,71 @@ body {
 }
 /* ===== end device compatibility layer ===== */
 
+
+/* ===== Scroll unlock (PC + all devices) ===== */
+html {
+  height: auto !important;
+  min-height: 100% !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+}
+body {
+  height: auto !important;
+  min-height: 100% !important;
+  min-height: 100dvh !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  overscroll-behavior-y: auto !important;
+  touch-action: pan-y !important;
+}
+/* Only lock scroll while session boot is visible */
+body.session-checking {
+  overflow: hidden !important;
+}
+/* Mobile drawer open can lock scroll; desktop must never trap it */
+body.drawer-open {
+  overflow: hidden !important;
+  touch-action: none !important;
+}
+@media (min-width: 901px) {
+  body.drawer-open {
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    touch-action: auto !important;
+  }
+  body.drawer-open #scrim {
+    display: none !important;
+    pointer-events: none !important;
+  }
+}
+.layout,
+.shell,
+.shell-body,
+main,
+.content {
+  height: auto !important;
+  max-height: none !important;
+  overflow-y: visible !important;
+  overflow-x: hidden !important;
+}
+.page.active {
+  display: block !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+/* Home stage should not pin the viewport */
+.guns-stage {
+  min-height: 0 !important;
+  height: auto !important;
+}
+@media (min-width: 901px) {
+  .guns-stage {
+    min-height: 52vh !important;
+  }
+}
+/* ===== end scroll unlock ===== */
+
 </style>
 </head>
 <body class="session-checking layout-legacy">
@@ -11878,5 +11943,36 @@ document.getElementById("discoveryRefreshBtn")?.addEventListener("click", () => 
 })();
 
 </script>
+
+<script>
+/* Rhymo scroll safety: never leave the page stuck non-scrollable */
+(function(){
+  function unlock() {
+    try {
+      var b = document.body;
+      if (!b) return;
+      // If boot UI is gone, clear session lock
+      var boot = document.getElementById("sessionBoot");
+      if (!boot || boot.hidden || boot.style.display === "none") {
+        b.classList.remove("session-checking");
+      }
+      // Desktop: never keep drawer scroll lock
+      if (window.matchMedia && window.matchMedia("(min-width: 901px)").matches) {
+        b.classList.remove("drawer-open");
+        var scrim = document.getElementById("scrim");
+        if (scrim) scrim.classList.remove("show");
+      }
+      b.style.overflowY = "auto";
+      document.documentElement.style.overflowY = "auto";
+    } catch (e) {}
+  }
+  unlock();
+  window.addEventListener("load", unlock);
+  setTimeout(unlock, 500);
+  setTimeout(unlock, 2000);
+  setTimeout(unlock, 5000);
+})();
+</script>
+
 </body>
 </html>
