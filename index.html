@@ -5348,6 +5348,205 @@ footer {
 }
 .discovery-card .join:hover { filter: brightness(1.05); text-decoration: none; }
 
+
+/* ===== Device compatibility layer (all screens) ===== */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+html, body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+*, *::before, *::after {
+  box-sizing: border-box;
+  min-width: 0;
+}
+img, video, canvas, svg {
+  max-width: 100%;
+  height: auto;
+}
+video#rhymo-bg,
+.bg-video,
+.rhymo-bg {
+  max-width: none !important; /* full-bleed background exception */
+}
+.topbar, #drawer, #sidebar, main, .page, .panel, .box, article {
+  max-width: 100%;
+}
+.topbar {
+  width: 100%;
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+.topbar input,
+.topbar .search,
+#globalSearch,
+input[type="search"] {
+  min-width: 0 !important;
+  max-width: 100%;
+}
+.page {
+  width: 100%;
+  padding-left: max(12px, env(safe-area-inset-left));
+  padding-right: max(12px, env(safe-area-inset-right));
+  padding-bottom: max(24px, env(safe-area-inset-bottom));
+  overflow-x: hidden;
+}
+.panel, .box, .section-card, .stat-card, .status-card, .discovery-card {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.row, .btn-row, .top-links {
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+button, .btn, .navbtn, a.btn {
+  max-width: 100%;
+}
+table {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+}
+pre, code {
+  max-width: 100%;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* Small phones */
+@media (max-width: 400px) {
+  .topbar {
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+    gap: 6px !important;
+  }
+  .topbar .brand-text,
+  .topbar .logo-text {
+    font-size: 0.95rem;
+  }
+  .page {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+  h1 { font-size: 1.45rem !important; }
+  h2 { font-size: 1.2rem !important; }
+  .btn, button.btn {
+    min-height: 42px;
+    padding: 10px 12px;
+  }
+  .guns-stage, .page-home-guns .guns-stage {
+    border-radius: 18px !important;
+  }
+  .discovery-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* Phones */
+@media (max-width: 600px) {
+  #drawer {
+    width: min(100vw - 36px, 320px) !important;
+    max-width: 92vw !important;
+  }
+  .panel .row {
+    flex-direction: column;
+    align-items: stretch !important;
+  }
+  .discovery-grid {
+    grid-template-columns: 1fr !important;
+    gap: 12px;
+  }
+  .guns-avatar {
+    width: min(140px, 42vw) !important;
+    height: min(140px, 42vw) !important;
+  }
+}
+
+/* Tablets */
+@media (min-width: 601px) and (max-width: 1024px) {
+  .page {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+  .discovery-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  main, .page.active {
+    max-width: 100%;
+  }
+}
+
+/* Laptops / desktops */
+@media (min-width: 1025px) {
+  .page {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+  #page-home, #page-discovery, #page-dashboard, #page-status, #page-settings {
+    max-width: 1100px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .discovery-grid {
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  }
+}
+
+/* Large monitors */
+@media (min-width: 1600px) {
+  #page-home, #page-discovery, #page-dashboard, #page-status, #page-settings,
+  #page-features, #page-help, #page-changelog, #page-terms, #page-privacy {
+    max-width: 1240px;
+  }
+  .page {
+    padding-left: 32px;
+    padding-right: 32px;
+  }
+}
+
+/* Ultra-wide */
+@media (min-width: 2000px) {
+  #page-home, #page-discovery, #page-dashboard, #page-status, #page-settings,
+  #page-features, #page-help, #page-changelog, #page-terms, #page-privacy {
+    max-width: 1400px;
+  }
+}
+
+/* Landscape phones */
+@media (max-height: 480px) and (orientation: landscape) {
+  .topbar { height: 52px !important; }
+  #drawer {
+    top: 52px !important;
+  }
+  .guns-stage {
+    min-height: 200px !important;
+  }
+}
+
+/* Touch targets */
+@media (pointer: coarse) {
+  .navbtn, .btn, button {
+    min-height: 44px;
+  }
+  .discovery-pager-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+/* Prevent fixed elements from causing horizontal scroll on iOS */
+body {
+  position: relative;
+  overflow-x: hidden;
+}
+/* ===== end device compatibility layer ===== */
+
 </style>
 </head>
 <body class="session-checking layout-legacy">
