@@ -5612,6 +5612,251 @@ main,
 }
 /* ===== end scroll unlock ===== */
 
+
+/* ===== Visual bugfix (global) ===== */
+
+/* Images & avatars never stretch */
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+img.profile-pic,
+img.avatar,
+.owner-avatar-wrap img,
+.owner-avatar-wrap .profile-pic,
+#accountBtn img,
+#headerAccountBtn img,
+.guns-avatar,
+.discovery-card-head img,
+.server-chip img,
+.managed-server-list img {
+  object-fit: cover !important;
+  object-position: center !important;
+  flex-shrink: 0 !important;
+}
+.owner-avatar-wrap,
+#accountBtn .owner-avatar-wrap {
+  overflow: hidden !important;
+  border-radius: 50% !important;
+  line-height: 0 !important;
+}
+.guns-avatar {
+  width: min(160px, 42vw) !important;
+  height: min(160px, 42vw) !important;
+  border-radius: 50% !important;
+  object-fit: cover !important;
+  aspect-ratio: 1 / 1 !important;
+}
+
+/* Kill accidental white lines / harsh edges */
+.topbar,
+#drawer,
+.sidebar,
+.panel,
+.box,
+.discovery-card,
+.navbtn,
+.btn {
+  outline: none;
+}
+.panel,
+.box,
+.discovery-card,
+.stat-card,
+.status-card {
+  border: 1px solid rgba(183, 148, 246, 0.16) !important;
+  background-clip: padding-box;
+  -webkit-background-clip: padding-box;
+}
+
+/* Text overflow inside nav and chips */
+.navbtn,
+.nav-parent-label,
+.server-chip,
+.discovery-card h3,
+.muted {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.navbtn,
+.nav-parent-label {
+  text-overflow: ellipsis;
+}
+
+/* Flex children must be allowed to shrink */
+.row,
+.topbar,
+.panel .row,
+.discovery-card-head,
+.btn-row {
+  min-width: 0;
+}
+.row > *,
+.topbar > *,
+.discovery-card-head > * {
+  min-width: 0;
+}
+
+/* Buttons: consistent height, no overflow */
+.btn,
+button.btn,
+a.btn {
+  white-space: nowrap;
+  max-width: 100%;
+  line-height: 1.2;
+}
+@media (max-width: 520px) {
+  .btn, button.btn, a.btn {
+    white-space: normal;
+  }
+}
+
+/* Sticky topbar stays above content, no gap line flicker */
+.topbar {
+  z-index: 50 !important;
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
+}
+
+/* Sidebar / drawer polish */
+#drawer,
+.sidebar {
+  -webkit-overflow-scrolling: touch;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+.nav-label {
+  margin-top: 14px;
+  margin-bottom: 6px;
+}
+.navbtn {
+  width: 100%;
+  text-align: left;
+}
+
+/* Main content spacing */
+main {
+  min-width: 0 !important;
+}
+.page.active {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Cards: even internal spacing */
+.panel > h2,
+.panel > h3 {
+  margin-top: 0;
+}
+.panel p:last-child,
+.discovery-card p:last-child {
+  margin-bottom: 0;
+}
+
+/* Discovery */
+.discovery-grid {
+  align-items: stretch;
+}
+.discovery-card {
+  min-height: 100%;
+}
+.discovery-card .join {
+  width: 100%;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+/* Forms */
+input, select, textarea, .btn {
+  -webkit-appearance: none;
+  appearance: none;
+}
+input, select, textarea {
+  width: 100%;
+  max-width: 100%;
+}
+
+/* Lists that used to overflow */
+.managed-server-list,
+#serverList,
+#homeServersList {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+/* Remove double horizontal rules / ghost dividers */
+hr {
+  border: 0;
+  border-top: 1px solid rgba(183, 148, 246, 0.14);
+  margin: 16px 0;
+}
+
+/* Focus visible without ugly default */
+:focus-visible {
+  outline: 2px solid rgba(167, 139, 250, 0.7);
+  outline-offset: 2px;
+}
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* Prevent video bg from covering clicks or causing scroll traps */
+#bgVideoWrap,
+#bgVideoShade,
+video#bgVideo {
+  pointer-events: none !important;
+}
+#bgVideoWrap {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: -1 !important;
+  overflow: hidden !important;
+}
+video#bgVideo {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+}
+
+/* Content above background */
+.layout,
+main,
+.topbar,
+#drawer,
+.sidebar {
+  position: relative;
+  z-index: 1;
+}
+.topbar { z-index: 50 !important; }
+#drawer, .sidebar { z-index: 45 !important; }
+
+/* Subpixel hairline fix on transformed panels */
+.panel,
+.discovery-card,
+.btn.primary {
+  transform: translateZ(0);
+}
+
+/* Empty states readable */
+.empty,
+.muted {
+  color: var(--muted, #b9accf);
+}
+
+/* Long invite / URL fields */
+a {
+  overflow-wrap: anywhere;
+}
+
+/* Page titles don't collide with edges */
+.page h1 {
+  line-height: 1.2;
+  padding-right: 4px;
+}
+
+/* ===== end visual bugfix ===== */
+
 </style>
 </head>
 <body class="session-checking layout-legacy">
