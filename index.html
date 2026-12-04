@@ -5618,87 +5618,198 @@ main,
   align-items: stretch;
 }
 #page-dashboard .dash-hero {
-  padding: 22px 22px 20px;
-  background: linear-gradient(135deg, rgba(139, 124, 255, 0.14), rgba(20, 16, 40, 0.55));
-  border: 1px solid rgba(139, 124, 255, 0.28);
+  position: relative;
+  overflow: hidden;
+  padding: 28px 26px 24px;
+  border-radius: 18px;
+  background:
+    radial-gradient(ellipse 80% 70% at 0% 0%, rgba(167, 139, 250, 0.28), transparent 55%),
+    radial-gradient(ellipse 60% 50% at 100% 100%, rgba(99, 102, 241, 0.18), transparent 50%),
+    linear-gradient(145deg, rgba(30, 22, 56, 0.92), rgba(14, 10, 28, 0.88));
+  border: 1px solid rgba(167, 139, 250, 0.35);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.03) inset,
+    0 18px 40px rgba(0, 0, 0, 0.28);
+}
+#page-dashboard .dash-hero::before {
+  content: "";
+  position: absolute;
+  top: -40%;
+  right: -10%;
+  width: 280px;
+  height: 280px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(192, 132, 252, 0.22), transparent 70%);
+  pointer-events: none;
 }
 #page-dashboard .dash-hero-inner {
+  position: relative;
+  z-index: 1;
   display: flex;
-  gap: 18px;
+  gap: 22px;
   align-items: center;
   flex-wrap: wrap;
 }
 #page-dashboard .dash-avatar {
   flex: 0 0 auto;
+  position: relative;
+}
+#page-dashboard .dash-avatar .profile-pic,
+#page-dashboard .dash-avatar img.profile-pic {
+  width: 88px !important;
+  height: 88px !important;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid rgba(196, 181, 253, 0.55);
+  box-shadow:
+    0 0 0 6px rgba(139, 92, 246, 0.15),
+    0 10px 28px rgba(0, 0, 0, 0.35);
 }
 #page-dashboard .dash-hero-copy {
-  flex: 1 1 220px;
+  flex: 1 1 240px;
   min-width: 0;
 }
+#page-dashboard .dash-kicker {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(196, 181, 253, 0.9);
+  margin-bottom: 6px;
+}
 #page-dashboard .dash-hero-copy .profile-name {
-  font-size: 1.35rem;
-  font-weight: 700;
-  line-height: 1.25;
+  font-size: 1.55rem;
+  font-weight: 750;
+  line-height: 1.2;
   margin-bottom: 4px;
+  letter-spacing: -0.02em;
 }
 #page-dashboard .dash-pills {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 8px;
+  margin-top: 10px;
+}
+#page-dashboard .dash-pills .pill {
+  backdrop-filter: blur(8px);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
 }
 #page-dashboard .dash-msg {
-  margin: 12px 0 0;
+  margin: 14px 0 0;
   max-width: 52ch;
+  line-height: 1.5;
 }
 #page-dashboard .dash-actions {
-  margin-top: 14px;
+  margin-top: 16px;
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
 }
 #page-dashboard .dash-card {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  min-height: 150px;
+  gap: 12px;
+  min-height: 168px;
+  padding: 20px 18px;
+  border-radius: 16px;
+  background: rgba(22, 16, 40, 0.72);
+  border: 1px solid rgba(139, 124, 255, 0.18);
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+  overflow: hidden;
+}
+#page-dashboard .dash-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, rgba(167, 139, 250, 0.85), rgba(99, 102, 241, 0.15));
+  opacity: 0.85;
+}
+#page-dashboard .dash-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(167, 139, 250, 0.42);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.22);
+}
+#page-dashboard .dash-card-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: rgba(196, 181, 253, 0.75);
 }
 #page-dashboard .dash-card h2 {
   margin: 0;
-  font-size: 1.05rem;
+  font-size: 1.12rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
 #page-dashboard .dash-card p {
   margin: 0;
   flex: 1;
-  color: rgba(235, 230, 255, 0.78);
-  line-height: 1.45;
+  color: rgba(235, 230, 255, 0.76);
+  line-height: 1.5;
+  font-size: 0.95rem;
 }
 #page-dashboard .dash-card button {
   align-self: flex-start;
   margin-top: auto;
 }
 #page-dashboard .dash-tips {
-  padding-top: 18px;
-  padding-bottom: 18px;
+  padding: 20px 22px;
+  border-radius: 16px;
+  background: rgba(22, 16, 40, 0.55);
+  border: 1px dashed rgba(167, 139, 250, 0.28);
 }
-#page-dashboard .dash-tip-list {
-  margin: 8px 0 0;
-  padding-left: 1.15rem;
-  color: rgba(235, 230, 255, 0.8);
-  line-height: 1.55;
+#page-dashboard .dash-tips h2 {
+  margin: 0 0 12px;
+  font-size: 1rem;
 }
-#page-dashboard .dash-tip-list li {
-  margin-bottom: 6px;
+#page-dashboard .dash-tip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+#page-dashboard .dash-tip-chip {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: 100%;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  color: rgba(235, 230, 255, 0.86);
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+#page-dashboard .dash-tip-chip b {
+  color: rgba(196, 181, 253, 0.95);
+  font-weight: 700;
+  margin-right: 4px;
 }
 @media (max-width: 640px) {
+  #page-dashboard .dash-hero {
+    padding: 22px 18px;
+  }
   #page-dashboard .dash-hero-inner {
     flex-direction: column;
     align-items: flex-start;
   }
   #page-dashboard .dash-hero-copy .profile-name {
-    font-size: 1.2rem;
+    font-size: 1.28rem;
+  }
+  #page-dashboard .dash-avatar .profile-pic,
+  #page-dashboard .dash-avatar img.profile-pic {
+    width: 76px !important;
+    height: 76px !important;
   }
 }
+
 
 </style>
 </head>
@@ -5854,7 +5965,7 @@ main,
 <section class="page" id="page-dashboard">
   <div class="eyebrow">Workspace</div>
   <h1>Dashboard</h1>
-  <p class="sub">Your account, shortcuts, and a quick path into the tools you use most.</p>
+  <p class="sub">Your account and the shortcuts you reach for first.</p>
 
   <div class="grid dash-grid">
     <article class="panel full dash-hero">
@@ -5864,6 +5975,7 @@ main,
           <span class="owner-badge" id="profileOwnerBadge" title="Rhymo owner">★</span>
         </span>
         <div class="dash-hero-copy">
+          <div class="dash-kicker">Signed in profile</div>
           <div class="profile-name" id="profileName">Checking login...</div>
           <div class="muted" id="profileId"></div>
           <div class="dash-pills">
@@ -5883,36 +5995,40 @@ main,
     </article>
 
     <article class="panel dash-card">
+      <div class="dash-card-label">Manage</div>
       <h2>Servers</h2>
       <p>Open servers you manage and jump into server tools.</p>
       <button class="primary" data-go="servers">Open servers</button>
     </article>
 
     <article class="panel dash-card">
+      <div class="dash-card-label">Live</div>
       <h2>Status</h2>
       <p>See if Rhymo is online and how the bot is doing.</p>
       <button data-go="status">System status</button>
     </article>
 
     <article class="panel dash-card">
+      <div class="dash-card-label">Profile</div>
       <h2>Account</h2>
       <p>Profile comes from your Discord session, not browser storage.</p>
       <button data-go="settings">Account settings</button>
     </article>
 
     <article class="panel dash-card">
+      <div class="dash-card-label">Support</div>
       <h2>Help</h2>
-      <p>Login, invites, and common questions in one place.</p>
+      <p>Protection setup, login fixes, and common blockers.</p>
       <button data-go="help">Help center</button>
     </article>
 
     <article class="panel full dash-tips">
       <h2>Quick tips</h2>
-      <ul class="dash-tip-list">
-        <li>Use the drawer to reach Embed Builder and server tools.</li>
-        <li>Promo codes live under Settings when you need them.</li>
-        <li>Only servers Discord says you can manage show up here.</li>
-      </ul>
+      <div class="dash-tip-row">
+        <div class="dash-tip-chip"><span><b>1</b>Use the drawer for Embed Builder and server tools.</span></div>
+        <div class="dash-tip-chip"><span><b>2</b>Promo codes live under Settings when you need them.</span></div>
+        <div class="dash-tip-chip"><span><b>3</b>Only servers Discord says you can manage show up here.</span></div>
+      </div>
     </article>
   </div>
 </section>
