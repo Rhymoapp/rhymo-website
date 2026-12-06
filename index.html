@@ -334,13 +334,15 @@ button:disabled {
 }
 
 .admin-pill {
-  display: none;
-  background: rgba(129, 140, 248, 0.22);
-  color: #c7d2fe;
-  border: 1px solid rgba(165, 180, 252, 0.35);
+  display: none !important;
+  background: color-mix(in srgb, #818cf8 18%, rgba(0,0,0,0.25)) !important;
+  border-color: color-mix(in srgb, #818cf8 45%, var(--border)) !important;
+  color: #c7d2fe !important;
+  font-weight: 700 !important;
+  margin-top: 6px;
 }
 .admin-pill.show {
-  display: inline-flex;
+  display: inline-flex !important;
 }
 
 
@@ -10356,7 +10358,8 @@ function updateOwnerBadges() {
   const uid = currentUser?.id != null ? String(currentUser.id) : "";
   // Must match hardcoded ID AND server-confirmed owner flag
   const show = Boolean(uid && uid === RHYMO_OWNER_USER_ID && isOwner === true);
-  const showAdmin = Boolean(uid && isSiteAdmin === true && !show);
+  // Never show Admin on the owner account
+  const showAdmin = Boolean(uid && isSiteAdmin === true && !show && uid !== RHYMO_OWNER_USER_ID);
   ["headerOwnerBadge", "profileOwnerBadge", "settingsOwnerBadge"].forEach(id => {
     const el = $(id);
     if (el) el.classList.toggle("show", show);
