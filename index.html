@@ -333,6 +333,17 @@ button:disabled {
   display: inline-flex !important;
 }
 
+.admin-pill {
+  display: none;
+  background: rgba(129, 140, 248, 0.22);
+  color: #c7d2fe;
+  border: 1px solid rgba(165, 180, 252, 0.35);
+}
+.admin-pill.show {
+  display: inline-flex;
+}
+
+
 #accountBtn {
   width: 36px !important;
   height: 36px !important;
@@ -6524,6 +6535,7 @@ button, .btn, .btn-discord, .navbtn, .primary {
           <div class="dash-pills">
             <span class="pill" id="authBadge">Checking login...</span>
             <span class="pill owner-pill" id="ownerStatusPill">Owner</span>
+            <span class="pill admin-pill" id="adminStatusPill">Admin</span>
           </div>
           <p id="accountMessage" class="muted dash-msg">Checking login...</p>
           <div class="actions dash-actions">
@@ -7220,6 +7232,7 @@ button, .btn, .btn-discord, .navbtn, .primary {
           <div class="profile-name" id="settingsName">-</div>
           <div class="muted" id="settingsId"></div>
           <span class="pill owner-pill" id="settingsOwnerPill">Owner</span>
+          <span class="pill admin-pill" id="settingsAdminPill">Admin</span>
         </div>
       </div>
       <hr>
@@ -7295,6 +7308,30 @@ button, .btn, .btn-discord, .navbtn, .primary {
   </div>
 </section>
 
+
+<section class="page" id="page-owner-panel">
+  <div class="eyebrow">Owner</div>
+  <h1>Owner Panel</h1>
+  <p class="sub">Manage site admins. Admins can post announcements. They cannot post changelogs or open owner tools.</p>
+  <div class="grid">
+    <article class="panel full">
+      <h2>Give admin</h2>
+      <p class="muted" style="margin-bottom:12px;">Enter a Discord user ID. They must have signed in on this website at least once.</p>
+      <label class="field"><span>Discord user ID</span>
+        <input id="ownerAdminUserId" type="text" inputmode="numeric" maxlength="22" placeholder="1481780053682688001">
+      </label>
+      <div class="row" style="gap:10px;margin-top:12px;flex-wrap:wrap;">
+        <button type="button" class="btn primary" id="ownerGiveAdminBtn">Give admin</button>
+      </div>
+      <p id="ownerAdminMsg" class="muted" style="margin-top:12px;"></p>
+    </article>
+    <article class="panel full">
+      <h2>Current admins</h2>
+      <p class="muted" style="margin-bottom:12px;">Revoke access anytime. This only affects the website, not Discord server roles.</p>
+      <div id="ownerAdminList"><div class="empty">Loading…</div></div>
+    </article>
+  </div>
+</section>
 <section class="page" id="page-terms">
   <div class="eyebrow">Legal</div>
   <h1>Terms of Service</h1>
@@ -7572,6 +7609,7 @@ const api = path => API_BASE_URL + path;
 
 /* early owner flag, nav rebuilds after checkOwner */
 let isOwner = false;
+let isSiteAdmin = false;
 const pages = [
   ["home", "Home"],
   ["features", "Features"],
@@ -7589,6 +7627,7 @@ const pages = [
   ["language", "Language Settings"],
   ["settings", "Settings"],
   ["promo-codes", "Make Promo Codes"],
+  ["owner-panel", "Owner Panel"],
   ["terms", "Terms of Service"],
   ["privacy", "Privacy Policy"]
 ];
@@ -7614,7 +7653,7 @@ function showPage(id, push = true) {
   if (removed.has(id) || !pages.some(p => p[0] === id)) {
     id = "home";
   }
-  if (id === "promo-codes" && !isOwner) {
+  if ((id === "promo-codes" || id === "owner-panel") && !isOwner) {
     id = "home";
   }
 
@@ -7712,7 +7751,7 @@ function buildNav(container) {
   ];
   // Owner-only drawer section (never shown to other users)
   if (typeof isOwner !== "undefined" && isOwner) {
-    groups.push({ label: "Owner", items: ["promo-codes"] });
+    groups.push({ label: "Owner", items: ["promo-codes", "owner-panel"] });
   }
 
   groups.forEach(group => {
@@ -10201,6 +10240,114 @@ $("configBtn")?.addEventListener("click", () => {
 
 /* ===== NOTIFICATIONS ===== */
 
+
+/* ===== OWNER PANEL: site admins ===== */
+async function loadOwnerAdmins() {
+  const list = $("ownerAdminList");
+  if (!list || !isOwner) return;
+  list.innerHTML = '<div class="empty">Loading…</div>';
+  try {
+    const response = await request("/api/owner/admins");
+    if (!response.ok) {
+      list.innerHTML = '<div class="empty">Could not load admins.</div>';
+      return;
+    }
+    const data = await response.json();
+    const admins = Array.isArray(data.admins) ? data.admins : [];
+    list.replaceChildren();
+    if (!admins.length) {
+      const empty = document.createElement("div");
+      empty.className = "empty";
+      empty.textContent = "No site admins yet.";
+      list.appendChild(empty);
+      return;
+    }
+    admins.forEach((admin) => {
+      const row = document.createElement("div");
+      row.className = "post-card";
+      row.style.display = "flex";
+      row.style.alignItems = "center";
+      row.style.justifyContent = "space-between";
+      row.style.gap = "12px";
+      const label = document.createElement("div");
+      const name = admin.globalName || admin.username || admin.userId;
+      const strong = document.createElement("strong");
+      strong.textContent = name;
+      const meta = document.createElement("div");
+      meta.className = "muted";
+      meta.style.fontSize = "0.85rem";
+      meta.textContent = "ID " + admin.userId;
+      label.appendChild(strong);
+      label.appendChild(meta);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn";
+      btn.textContent = "Revoke";
+      btn.addEventListener("click", async () => {
+        btn.disabled = true;
+        try {
+          const res = await request("/api/owner/admins/" + encodeURIComponent(admin.userId), {
+            method: "DELETE"
+          });
+          const body = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            toast(body.error || "Could not revoke admin.");
+            btn.disabled = false;
+            return;
+          }
+          toast(body.message || "Admin access removed.");
+          loadOwnerAdmins();
+        } catch {
+          toast("Could not revoke admin.");
+          btn.disabled = false;
+        }
+      });
+      row.appendChild(label);
+      row.appendChild(btn);
+      list.appendChild(row);
+    });
+  } catch {
+    list.innerHTML = '<div class="empty">Could not load admins.</div>';
+  }
+}
+
+async function giveSiteAdmin() {
+  const input = $("ownerAdminUserId");
+  const msg = $("ownerAdminMsg");
+  if (!input || !isOwner) return;
+  const userId = String(input.value || "").trim();
+  if (msg) msg.textContent = "";
+  if (!/^\d{5,22}$/.test(userId)) {
+    if (msg) msg.textContent = "Enter a valid Discord user ID.";
+    return;
+  }
+  const btn = $("ownerGiveAdminBtn");
+  if (btn) btn.disabled = true;
+  try {
+    const response = await request("/api/owner/admins", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ userId })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      if (msg) msg.textContent = data.error || "Failed to give admin.";
+      return;
+    }
+    if (msg) {
+      msg.textContent = data.message || ("Successfully gave " + userId + " admin. You can revoke at any time");
+    }
+    input.value = "";
+    loadOwnerAdmins();
+  } catch {
+    if (msg) msg.textContent = "Failed to give admin.";
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+$("ownerGiveAdminBtn")?.addEventListener("click", giveSiteAdmin);
+
 /* ===== OWNER + SITE POSTS (Announcements / Changelog) ===== */
 // Hardcoded - badge and panels only for this Discord user ID
 const RHYMO_OWNER_USER_ID = "1481780053682688001";
@@ -10209,6 +10356,7 @@ function updateOwnerBadges() {
   const uid = currentUser?.id != null ? String(currentUser.id) : "";
   // Must match hardcoded ID AND server-confirmed owner flag
   const show = Boolean(uid && uid === RHYMO_OWNER_USER_ID && isOwner === true);
+  const showAdmin = Boolean(uid && isSiteAdmin === true && !show);
   ["headerOwnerBadge", "profileOwnerBadge", "settingsOwnerBadge"].forEach(id => {
     const el = $(id);
     if (el) el.classList.toggle("show", show);
@@ -10217,11 +10365,16 @@ function updateOwnerBadges() {
     const el = $(id);
     if (el) el.classList.toggle("show", show);
   });
+  ["adminStatusPill", "settingsAdminPill"].forEach(id => {
+    const el = $(id);
+    if (el) el.classList.toggle("show", showAdmin);
+  });
 }
 
 async function checkOwner() {
   if (!currentUser) {
     isOwner = false;
+    isSiteAdmin = false;
     updateOwnerBadges();
     const announcePanel = $("announceAdminPanel");
     const changelogPanel = $("changelogAdminPanel");
@@ -10230,47 +10383,43 @@ async function checkOwner() {
     return;
   }
   const uid = currentUser?.id != null ? String(currentUser.id) : "";
-  // Fast reject: never show owner UI if Discord ID is not the hardcoded owner
-  if (uid !== RHYMO_OWNER_USER_ID) {
-    isOwner = false;
-    updateOwnerBadges();
-    const announcePanel = $("announceAdminPanel");
-    const changelogPanel = $("changelogAdminPanel");
-    if (announcePanel) announcePanel.style.display = "none";
-    if (changelogPanel) changelogPanel.style.display = "none";
-    return;
-  }
+  isOwner = false;
+  isSiteAdmin = false;
   try {
     const response = await request("/api/admin/me");
-    if (!response.ok) { isOwner = false; }
-    else {
+    if (response.ok) {
       const data = await response.json();
-      // Both backend owner flag AND hardcoded ID
       isOwner = data.owner === true && uid === RHYMO_OWNER_USER_ID;
+      isSiteAdmin = !isOwner && data.siteAdmin === true;
     }
   } catch {
     isOwner = false;
+    isSiteAdmin = false;
   }
   const announcePanel = $("announceAdminPanel");
   const changelogPanel = $("changelogAdminPanel");
-  if (announcePanel) announcePanel.style.display = isOwner ? "block" : "none";
+  // Admins can post announcements. Changelogs stay owner only.
+  if (announcePanel) announcePanel.style.display = (isOwner || isSiteAdmin) ? "block" : "none";
   if (changelogPanel) changelogPanel.style.display = isOwner ? "block" : "none";
 
-  // Rebuild drawer so Owner → Make Promo Codes only appears for you
+  // Rebuild drawer so Owner section only appears for you
   try {
     if (typeof buildNav === "function") {
       if ($("sidebar")) { buildNav($("sidebar")); }
       if ($("drawer")) { buildNav($("drawer")); }
     }
   } catch (e) {}
-  // If a non-owner somehow lands on promo-codes, send them home
+  // Non-owners never stay on owner pages
   if (!isOwner) {
     const active = document.querySelector(".page.active");
-    if (active && active.id === "page-promo-codes") {
+    if (active && (active.id === "page-promo-codes" || active.id === "page-owner-panel")) {
       try { showPage("home", true); } catch (e) {}
     }
   }
   updateOwnerBadges();
+  if (isOwner && typeof loadOwnerAdmins === "function") {
+    try { loadOwnerAdmins(); } catch (e) {}
+  }
 }
 
 function renderPostList(targetId, posts, emptyText) {
@@ -10291,7 +10440,7 @@ function renderPostList(targetId, posts, emptyText) {
 
     const title = document.createElement("strong");
     title.textContent = post.title || "Untitled";
-    if (isOwner && post.published === false) {
+    if ((isOwner || isSiteAdmin) && post.published === false) {
       const badge = document.createElement("span");
       badge.className = "post-badge draft";
       badge.textContent = "Draft";
@@ -10313,7 +10462,7 @@ function renderPostList(targetId, posts, emptyText) {
     item.append(title, date, content);
 
     // Edit / Delete only for the Rhymo owner session
-    if (isOwner && post.id) {
+    if ((isOwner || isSiteAdmin) && post.id) {
       const actions = document.createElement("div");
       actions.className = "post-card-actions";
 
@@ -10455,7 +10604,7 @@ async function handleDeletePost(post) {
 async function loadSitePosts() {
   try {
     // Owner sees drafts too; everyone else only published posts
-    const path = isOwner ? "/api/admin/posts" : "/api/site-posts";
+    const path = (isOwner || isSiteAdmin) ? "/api/admin/posts" : "/api/site-posts";
     const response = await request(path);
     if (response.status === 401 || response.status === 403) {
       // Session may not be owner anymore - fall back to public list
