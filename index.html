@@ -6003,6 +6003,252 @@ main,
   }
 }
 
+
+/* ========== DEVICE COMPATIBILITY POLISH ========== */
+/* Base: prevent horizontal scroll and broken flex children */
+html, body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+img, video, canvas, svg {
+  max-width: 100%;
+  height: auto;
+}
+.shell, .shell-body, main, .content, .page, .panel, .grid, .row {
+  min-width: 0;
+}
+button, .btn, .btn-discord, .navbtn, .primary {
+  box-sizing: border-box;
+}
+
+/* --- Small phones (up to 380px) --- */
+@media (max-width: 380px) {
+  .topbar {
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+    gap: 6px !important;
+  }
+  .top-search-wrap {
+    max-width: min(120px, 32vw) !important;
+  }
+  .content, main {
+    padding-left: max(10px, env(safe-area-inset-left)) !important;
+    padding-right: max(10px, env(safe-area-inset-right)) !important;
+  }
+  button:not(.iconbtn):not(#accountBtn):not(#menuToggle),
+  .btn:not(.iconbtn) {
+    min-height: 40px;
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+  .btn-discord {
+    padding: 10px 12px;
+    font-size: 12.5px;
+  }
+  .btn-discord span {
+    max-width: 11ch;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .panel {
+    padding: 14px !important;
+  }
+  h1 {
+    font-size: clamp(1.35rem, 8vw, 1.7rem) !important;
+  }
+}
+
+/* --- Phones (up to 600px) --- */
+@media (max-width: 600px) {
+  .content {
+    padding-top: 12px !important;
+    padding-bottom: max(24px, env(safe-area-inset-bottom)) !important;
+  }
+  .grid, .server-info-grid, .stats-grid {
+    grid-template-columns: 1fr !important;
+  }
+  .row, .header-actions, .server-details-actions, .ai-header-actions {
+    flex-wrap: wrap !important;
+  }
+  button:not(.iconbtn):not(#accountBtn):not(#menuToggle),
+  .btn:not(.iconbtn),
+  .btn-discord {
+    width: auto;
+    max-width: 100%;
+  }
+  .top-actions {
+    gap: 6px !important;
+  }
+  #drawer {
+    width: min(320px, 92vw) !important;
+  }
+  .navbtn {
+    min-height: 44px;
+    padding: 12px 14px;
+  }
+}
+
+/* --- Large phones / small tablets --- */
+@media (min-width: 601px) and (max-width: 900px) {
+  .content {
+    padding-left: max(18px, env(safe-area-inset-left)) !important;
+    padding-right: max(18px, env(safe-area-inset-right)) !important;
+  }
+  button:not(.iconbtn):not(#accountBtn):not(#menuToggle),
+  .btn:not(.iconbtn) {
+    min-height: 44px;
+    padding: 12px 16px;
+    font-size: 14px;
+  }
+  .btn-discord {
+    min-height: 44px;
+    padding: 12px 18px;
+  }
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+/* --- Tablets --- */
+@media (min-width: 768px) and (max-width: 1100px) {
+  .content {
+    max-width: 100%;
+  }
+  .panel {
+    padding: 20px !important;
+  }
+}
+
+/* --- Small computers / laptops (901px+) --- */
+@media (min-width: 901px) {
+  button:not(.iconbtn):not(#accountBtn):not(#menuToggle),
+  .btn:not(.iconbtn) {
+    min-height: 48px;
+    padding: 13px 20px;
+    font-size: 15px;
+    border-radius: 12px;
+  }
+  .btn-discord {
+    min-height: 48px;
+    padding: 13px 22px;
+    font-size: 15px;
+  }
+  .btn-discord svg {
+    width: 22px;
+    height: 22px;
+  }
+  .primary {
+    min-height: 48px;
+    padding: 13px 22px;
+  }
+  .navbtn {
+    min-height: 44px;
+    padding: 12px 14px;
+    font-size: 14px;
+  }
+  .content {
+    padding: 28px 28px 48px !important;
+  }
+}
+
+/* --- Standard computers --- */
+@media (min-width: 1101px) {
+  button:not(.iconbtn):not(#accountBtn):not(#menuToggle),
+  .btn:not(.iconbtn) {
+    min-height: 50px;
+    padding: 14px 22px;
+    font-size: 15.5px;
+  }
+  .btn-discord {
+    min-height: 50px;
+    padding: 14px 24px;
+    font-size: 15.5px;
+  }
+  .content {
+    max-width: 1200px;
+  }
+}
+
+/* --- Large monitors --- */
+@media (min-width: 1400px) {
+  button:not(.iconbtn):not(#accountBtn):not(#menuToggle),
+  .btn:not(.iconbtn) {
+    min-height: 52px;
+    padding: 15px 24px;
+    font-size: 16px;
+  }
+  .btn-discord {
+    min-height: 52px;
+    padding: 15px 26px;
+    font-size: 16px;
+  }
+  .btn-discord svg {
+    width: 24px;
+    height: 24px;
+  }
+  .navbtn {
+    min-height: 46px;
+    font-size: 14.5px;
+  }
+  .content {
+    max-width: 1360px !important;
+    padding: 32px 36px 56px !important;
+  }
+  .panel {
+    padding: 24px !important;
+  }
+}
+
+/* --- Massive monitors --- */
+@media (min-width: 1800px) {
+  button:not(.iconbtn):not(#accountBtn):not(#menuToggle),
+  .btn:not(.iconbtn) {
+    min-height: 54px;
+    padding: 16px 28px;
+    font-size: 16.5px;
+  }
+  .btn-discord {
+    min-height: 54px;
+    padding: 16px 30px;
+    font-size: 16.5px;
+  }
+  .content {
+    max-width: 1520px !important;
+    padding: 36px 40px 64px !important;
+  }
+  .page h1 {
+    font-size: clamp(2rem, 2.2vw, 2.6rem);
+  }
+  .sub {
+    font-size: 18px;
+    max-width: 820px;
+  }
+}
+
+/* Touch devices: easier tap targets */
+@media (pointer: coarse) {
+  button:not(.iconbtn):not(#accountBtn):not(#menuToggle),
+  .btn:not(.iconbtn),
+  .navbtn,
+  .btn-discord {
+    min-height: 44px;
+  }
+  .navbtn {
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+}
+
+/* Landscape phones: keep usable */
+@media (max-height: 480px) and (orientation: landscape) {
+  .topbar {
+    height: 52px !important;
+  }
+  .content {
+    padding-top: 10px !important;
+  }
+}
+
 </style>
 </head>
 <body class="session-checking layout-legacy">
