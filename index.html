@@ -6015,6 +6015,370 @@ img.profile-pic {
   image-rendering: auto;
 }
 
+
+/* ===== Dashboard makeover (safe overrides) ===== */
+#page-dashboard > .eyebrow {
+  margin-bottom: 6px;
+}
+#page-dashboard > h1 {
+  margin: 0 0 6px;
+  letter-spacing: -0.02em;
+}
+#page-dashboard > .sub {
+  margin: 0 0 18px;
+  max-width: 48ch;
+}
+#page-dashboard .dash-grid {
+  gap: 14px;
+}
+#page-dashboard .dash-hero {
+  padding: 24px 22px;
+  border-radius: 18px;
+  border: 1px solid rgba(167, 139, 250, 0.28);
+  background:
+    radial-gradient(ellipse 90% 80% at 0% 0%, rgba(167, 139, 250, 0.22), transparent 58%),
+    linear-gradient(160deg, rgba(28, 20, 52, 0.95), rgba(12, 10, 24, 0.92));
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.24);
+}
+#page-dashboard .dash-hero-inner {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+#page-dashboard .dash-avatar {
+  position: relative;
+  flex: 0 0 auto;
+}
+#page-dashboard .dash-avatar .profile-pic,
+#page-dashboard .dash-avatar img.profile-pic,
+#page-dashboard #profileAvatar {
+  width: 84px !important;
+  height: 84px !important;
+  border-radius: 50% !important;
+  object-fit: cover !important;
+  border: 2px solid rgba(196, 181, 253, 0.55);
+  box-shadow:
+    0 0 0 5px rgba(139, 92, 246, 0.12),
+    0 10px 24px rgba(0, 0, 0, 0.3);
+}
+#page-dashboard .dash-kicker {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(196, 181, 253, 0.88);
+  margin-bottom: 4px;
+}
+#page-dashboard .dash-hero-copy .profile-name {
+  font-size: 1.4rem;
+  font-weight: 700;
+  line-height: 1.2;
+  margin: 0 0 2px;
+}
+#page-dashboard .dash-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+#page-dashboard .dash-pills .pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+#page-dashboard .dash-msg {
+  margin: 12px 0 0;
+  max-width: 48ch;
+  line-height: 1.45;
+}
+#page-dashboard .dash-actions {
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+#page-dashboard .dash-card {
+  min-height: 160px;
+  padding: 18px 16px;
+  border-radius: 16px;
+  background: rgba(20, 16, 36, 0.78);
+  border: 1px solid rgba(139, 124, 255, 0.16);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+#page-dashboard .dash-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(167, 139, 250, 0.38);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.2);
+}
+#page-dashboard .dash-card-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: rgba(196, 181, 253, 0.72);
+}
+#page-dashboard .dash-card h2 {
+  margin: 0;
+  font-size: 1.08rem;
+}
+#page-dashboard .dash-card p {
+  margin: 0;
+  flex: 1;
+  color: rgba(235, 230, 255, 0.74);
+  font-size: 0.94rem;
+  line-height: 1.45;
+}
+#page-dashboard .dash-card button {
+  align-self: flex-start;
+  margin-top: auto;
+}
+#page-dashboard .dash-tips {
+  padding: 18px 18px;
+  border-radius: 16px;
+  border: 1px dashed rgba(167, 139, 250, 0.26);
+  background: rgba(20, 16, 36, 0.5);
+}
+#page-dashboard .dash-tips h2 {
+  margin: 0 0 10px;
+  font-size: 1rem;
+}
+#page-dashboard .dash-tip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#page-dashboard .dash-tip-chip {
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  font-size: 0.9rem;
+  line-height: 1.4;
+  max-width: 100%;
+}
+#page-dashboard .dash-tip-chip b {
+  color: rgba(196, 181, 253, 0.95);
+  margin-right: 4px;
+}
+@media (max-width: 600px) {
+  #page-dashboard .dash-hero {
+    padding: 18px 16px;
+  }
+  #page-dashboard .dash-hero-inner {
+    gap: 14px;
+  }
+  #page-dashboard .dash-avatar .profile-pic,
+  #page-dashboard .dash-avatar img.profile-pic,
+  #page-dashboard #profileAvatar {
+    width: 72px !important;
+    height: 72px !important;
+  }
+  #page-dashboard .dash-hero-copy .profile-name {
+    font-size: 1.22rem;
+  }
+  #page-dashboard .dash-card {
+    min-height: 0;
+  }
+}
+
+
+/* ===== Server discovery visual polish ===== */
+#page-discovery > .sub {
+  margin: 0 0 16px;
+  max-width: 52ch;
+  color: var(--muted);
+}
+#page-discovery .discovery-shell {
+  margin-top: 4px;
+  padding: 16px;
+  border-radius: 18px;
+  border: 1px solid rgba(167, 139, 250, 0.18);
+  background: rgba(16, 14, 28, 0.72);
+}
+#page-discovery .discovery-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+#page-discovery .discovery-status {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.4;
+}
+#page-discovery .discovery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+}
+#page-discovery .discovery-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 190px;
+  padding: 16px;
+  border-radius: 16px;
+  background:
+    linear-gradient(180deg, rgba(36, 28, 64, 0.55), rgba(18, 14, 32, 0.72));
+  border: 1px solid rgba(139, 124, 255, 0.16);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.16);
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+#page-discovery .discovery-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(167, 139, 250, 0.38);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.22);
+}
+#page-discovery .discovery-card-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+#page-discovery .discovery-icon img,
+#page-discovery .discovery-card-head img {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  object-fit: cover;
+  flex-shrink: 0;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+#page-discovery .discovery-card-head .fallback {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: #efe9ff;
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.55), rgba(76, 29, 149, 0.7));
+  border: 1px solid rgba(196, 181, 253, 0.25);
+  flex-shrink: 0;
+}
+#page-discovery .discovery-card-titles {
+  min-width: 0;
+  flex: 1;
+}
+#page-discovery .discovery-card h3 {
+  margin: 0 0 4px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#page-discovery .discovery-card .meta {
+  color: rgba(235, 230, 255, 0.68);
+  font-size: 0.86rem;
+  line-height: 1.35;
+}
+#page-discovery .discovery-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+#page-discovery .discovery-card-body .meta {
+  margin: 0;
+}
+#page-discovery .discovery-owner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: rgba(235, 230, 255, 0.72);
+  font-size: 0.86rem;
+}
+#page-discovery .discovery-owner img {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+#page-discovery .discovery-card-actions {
+  margin-top: auto;
+  display: flex;
+  justify-content: flex-start;
+}
+#page-discovery .discovery-card .join {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #fff;
+  text-decoration: none;
+  background: linear-gradient(135deg, #7c5cff, #6c5ce7);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 8px 18px rgba(108, 92, 231, 0.25);
+}
+#page-discovery .discovery-card .join:hover {
+  filter: brightness(1.06);
+  text-decoration: none;
+}
+#page-discovery .discovery-pager {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+#page-discovery .discovery-pager-btn {
+  min-width: 40px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(139, 124, 255, 0.22);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+#page-discovery .discovery-pager-btn:hover:not(:disabled) {
+  border-color: rgba(167, 139, 250, 0.45);
+  background: rgba(139, 92, 246, 0.12);
+}
+#page-discovery .discovery-pager-btn.active {
+  background: rgba(124, 92, 255, 0.28);
+  border-color: rgba(167, 139, 250, 0.55);
+  font-weight: 700;
+}
+#page-discovery .discovery-pager-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+@media (max-width: 600px) {
+  #page-discovery .discovery-shell {
+    padding: 12px;
+  }
+  #page-discovery .discovery-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  #page-discovery .discovery-card {
+    min-height: 0;
+  }
+}
+
 </style>
 </head>
 <body class="session-checking layout-legacy">
@@ -6171,7 +6535,7 @@ img.profile-pic {
 <section class="page" id="page-dashboard">
   <div class="eyebrow">Workspace</div>
   <h1>Dashboard</h1>
-  <p class="sub">Your account and the shortcuts you reach for first.</p>
+  <p class="sub">Your Discord profile and quick links into Rhymo.</p>
 
   <div class="grid dash-grid">
     <article class="panel full dash-hero">
@@ -6181,14 +6545,14 @@ img.profile-pic {
           <span class="owner-badge" id="profileOwnerBadge" title="Rhymo owner">★</span>
         </span>
         <div class="dash-hero-copy">
-          <div class="dash-kicker">Signed in profile</div>
-          <div class="profile-name" id="profileName">Checking login...</div>
+          <div class="dash-kicker">Your profile</div>
+          <div class="profile-name" id="profileName">Checking login…</div>
           <div class="muted" id="profileId"></div>
           <div class="dash-pills">
-            <span class="pill" id="authBadge">Checking login...</span>
+            <span class="pill" id="authBadge">Checking login…</span>
             <span class="pill owner-pill" id="ownerStatusPill">Owner</span>
           </div>
-          <p id="accountMessage" class="muted dash-msg">Checking login...</p>
+          <p id="accountMessage" class="muted dash-msg">Checking login…</p>
           <div class="actions dash-actions">
             <button class="btn-discord" id="dashboardLoginBtn">
               <svg viewBox="0 0 24 24" fill="#5865F2" aria-hidden="true"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
@@ -6203,37 +6567,37 @@ img.profile-pic {
     <article class="panel dash-card">
       <div class="dash-card-label">Manage</div>
       <h2>Servers</h2>
-      <p>Open servers you manage and jump into server tools.</p>
+      <p>Open servers you manage and use server tools.</p>
       <button class="primary" data-go="servers">Open servers</button>
     </article>
 
     <article class="panel dash-card">
       <div class="dash-card-label">Live</div>
       <h2>Status</h2>
-      <p>See if Rhymo is online and how the bot is doing.</p>
+      <p>Check if Rhymo is online and how it is running.</p>
       <button data-go="status">System status</button>
     </article>
 
     <article class="panel dash-card">
       <div class="dash-card-label">Profile</div>
       <h2>Account</h2>
-      <p>Profile comes from your Discord session, not browser storage.</p>
+      <p>Your profile comes from Discord. Nothing is stored in the browser.</p>
       <button data-go="settings">Account settings</button>
     </article>
 
     <article class="panel dash-card">
       <div class="dash-card-label">Support</div>
       <h2>Help</h2>
-      <p>Protection setup, login fixes, and common blockers.</p>
+      <p>Setup help, login fixes, and common issues.</p>
       <button data-go="help">Help center</button>
     </article>
 
     <article class="panel full dash-tips">
       <h2>Quick tips</h2>
       <div class="dash-tip-row">
-        <div class="dash-tip-chip"><span><b>1</b>Use the drawer for Embed Builder and server tools.</span></div>
-        <div class="dash-tip-chip"><span><b>2</b>Promo codes live under Settings when you need them.</span></div>
-        <div class="dash-tip-chip"><span><b>3</b>Only servers Discord says you can manage show up here.</span></div>
+        <div class="dash-tip-chip"><span><b>1</b> Open the drawer for Embed Builder and server tools.</span></div>
+        <div class="dash-tip-chip"><span><b>2</b> Promo codes are under Settings when you need them.</span></div>
+        <div class="dash-tip-chip"><span><b>3</b> Only servers you can manage will show up here.</span></div>
       </div>
     </article>
   </div>
@@ -6859,14 +7223,15 @@ img.profile-pic {
 <section class="page" id="page-discovery">
   <div class="eyebrow">Discover</div>
   <h1>Server discovery</h1>
-  <p class="muted">Servers bumped with <strong>/bump server</strong> show up here. Newest bumps first.</p>
-  <div class="panel" style="margin-top:14px;">
-    <div class="row" style="justify-content:space-between;gap:10px;flex-wrap:wrap;">
-      <p class="muted" id="discoveryStatus">Loading discovery…</p>
+  <p class="sub">Servers bumped with <strong>/bump server</strong> show up here. Newest first.</p>
+
+  <div class="panel discovery-shell">
+    <div class="discovery-toolbar">
+      <p class="muted discovery-status" id="discoveryStatus">Loading discovery…</p>
       <button type="button" class="btn" id="discoveryRefreshBtn">Refresh</button>
     </div>
-    <div id="discoveryGrid" class="discovery-grid"></div>
-    <div id="discoveryPager" class="row" style="margin-top:16px;justify-content:center;gap:10px;flex-wrap:wrap;align-items:center;"></div>
+    <div id="discoveryGrid" class="discovery-grid" aria-live="polite"></div>
+    <div id="discoveryPager" class="discovery-pager" role="navigation" aria-label="Discovery pages"></div>
   </div>
 </section>
 
@@ -12321,7 +12686,7 @@ function renderDiscoveryPage(page) {
 
   grid.innerHTML = "";
   if (!total) {
-    if (status) status.textContent = "No bumped servers yet. Use /bump server in Discord.";
+    if (status) status.textContent = "No bumped servers yet. Use /bump server in Discord to list one.";
     if (pager) pager.innerHTML = "";
     return;
   }
@@ -12349,8 +12714,8 @@ function renderDiscoveryPage(page) {
     const card = document.createElement("article");
     card.className = "discovery-card";
     const icon = s.icon
-      ? `<img src="${esc(s.icon)}" alt="" width="48" height="48">`
-      : `<div class="fallback">${esc((s.name || "?").slice(0, 1))}</div>`;
+      ? `<img src="${esc(s.icon)}" alt="" width="48" height="48" loading="lazy">`
+      : `<div class="fallback" aria-hidden="true">${esc((s.name || "?").slice(0, 1).toUpperCase())}</div>`;
     const when = s.lastBumpAt ? new Date(s.lastBumpAt).toLocaleString() : "";
     const members =
       typeof s.memberCount === "number" ? s.memberCount.toLocaleString() : "-";
@@ -12361,19 +12726,23 @@ function renderDiscoveryPage(page) {
       ? `<img src="${esc(s.ownerAvatar)}" alt="" width="22" height="22" style="width:22px;height:22px;border-radius:50%;object-fit:cover;">`
       : "";
     const ownerLine = s.ownerTag
-      ? `<div class="meta" style="display:flex;align-items:center;gap:8px;">${ownerIcon}<span>Owner · ${esc(s.ownerTag)}</span></div>`
+      ? `<div class="discovery-owner">${ownerIcon}<span>Owner · ${esc(s.ownerTag)}</span></div>`
       : "";
     card.innerHTML = `
       <div class="discovery-card-head">
-        ${icon}
-        <div>
+        <div class="discovery-icon">${icon}</div>
+        <div class="discovery-card-titles">
           <h3>${esc(s.name || "Server")}</h3>
           <div class="meta">${esc(members)} members${when ? " · bumped " + esc(when) : ""}</div>
         </div>
       </div>
-      ${desc}
-      ${ownerLine}
-      <a class="join" href="${esc(s.inviteUrl || "#")}" target="_blank" rel="noopener noreferrer">Join server</a>
+      <div class="discovery-card-body">
+        ${desc}
+        ${ownerLine}
+      </div>
+      <div class="discovery-card-actions">
+        <a class="join" href="${esc(s.inviteUrl || "#")}" target="_blank" rel="noopener noreferrer">Join server</a>
+      </div>
     `;
     grid.appendChild(card);
   }
