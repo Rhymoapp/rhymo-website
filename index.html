@@ -2450,54 +2450,79 @@ body.session-checking > :not(#sessionBoot):not(script) {
   cursor: wait;
 }
 
+
 .welcome-verify {
-  max-width: 360px;
+  max-width: 380px;
+  width: 100%;
   margin: 28px auto 0;
-  padding: 18px 16px;
-  border-radius: 18px;
-  border: 1px solid rgba(255,255,255,0.08);
-  background: rgba(12, 14, 22, 0.72);
-  text-align: left;
+  padding: 22px 20px 18px;
+  border-radius: 22px;
+  border: 1px solid rgba(167, 139, 250, 0.28);
+  background:
+    radial-gradient(ellipse 90% 70% at 10% 0%, rgba(167,139,250,0.18), transparent 55%),
+    rgba(16, 14, 28, 0.94);
+  box-shadow:
+    0 18px 40px rgba(0,0,0,0.32),
+    0 0 0 1px rgba(255,255,255,0.03) inset;
+  text-align: center;
   opacity: 0;
   transform: translateY(30px);
   animation: welcomeRise 0.65s cubic-bezier(0.2,0.8,0.2,1) 0.85s both;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 .welcome-verify-title {
   margin: 0 0 6px;
-  color: #e4e4e7;
-  font-size: 14px;
-  font-weight: 700;
+  font-size: 1.15rem;
+  font-weight: 750;
+  color: #efe9ff;
+  letter-spacing: -0.02em;
 }
 .welcome-verify-copy {
-  margin: 0 0 14px;
+  margin: 0 0 16px;
   color: #a1a1aa;
   font-size: 13px;
-  line-height: 1.5;
+  line-height: 1.55;
 }
 .welcome-verify-row {
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin-bottom: 12px;
+  justify-content: center;
+  gap: 10px;
+  margin: 0 auto 14px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(255,255,255,0.1);
+  background: rgba(255,255,255,0.04);
+  cursor: pointer;
+  user-select: none;
+  width: fit-content;
+  max-width: 100%;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.welcome-verify-row:hover {
+  border-color: rgba(167,139,250,0.35);
+  background: rgba(255,255,255,0.06);
 }
 .welcome-verify-box {
-  width: 22px;
-  height: 22px;
-  border-radius: 6px;
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
   border: 2px solid rgba(167,139,250,0.55);
   background: rgba(0,0,0,0.25);
   display: grid;
   place-items: center;
   flex-shrink: 0;
   cursor: pointer;
+  padding: 0;
 }
 .welcome-verify-box.checked {
   border-color: #a78bfa;
-  background: rgba(139,92,246,0.25);
+  background: rgba(139,92,246,0.28);
 }
 .welcome-verify-box .tick {
-  width: 12px;
-  height: 12px;
+  width: 11px;
+  height: 11px;
   opacity: 0;
   transform: scale(0.6);
   transition: 0.18s ease;
@@ -2507,7 +2532,7 @@ body.session-checking > :not(#sessionBoot):not(script) {
   transform: scale(1);
 }
 .welcome-verify-label {
-  color: #d4d4d8;
+  color: #e4e4e7;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
@@ -2515,61 +2540,70 @@ body.session-checking > :not(#sessionBoot):not(script) {
 }
 .welcome-verify-actions {
   display: flex;
-  gap: 10px;
+  flex-direction: column;
   align-items: center;
+  gap: 12px;
 }
 .welcome-verify-btn {
   border: 0;
-  border-radius: 999px;
-  padding: 10px 16px;
+  border-radius: 12px;
+  padding: 11px 22px;
+  min-width: 140px;
   background: linear-gradient(135deg, #7c3aed, #6366f1);
   color: #fff;
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
+  box-shadow: 0 10px 24px rgba(99,102,241,0.25);
 }
 .welcome-verify-btn:disabled {
   opacity: 0.45;
   cursor: not-allowed;
+  box-shadow: none;
 }
 .welcome-verify-status {
   min-height: 22px;
   display: flex;
+  flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 8px;
   color: #a1a1aa;
   font-size: 12px;
   font-weight: 600;
+  width: 100%;
 }
-.welcome-verify-status .spin {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  border: 2px solid rgba(255,255,255,0.2);
-  border-top-color: #c4b5fd;
-  animation: sessionSpin 0.8s linear infinite;
+.welcome-verify-status.has-result {
+  margin-top: 4px;
 }
-.welcome-mark {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
+.welcome-verify-status .verify-check-anim {
+  width: 56px;
+  height: 56px;
+  margin: 2px auto 0;
 }
-.welcome-mark.ok {
-  background: rgba(34,197,94,0.18);
-  color: #4ade80;
-  box-shadow: 0 0 0 1px rgba(74,222,128,0.35);
+.welcome-verify-status .verify-check-anim svg {
+  width: 56px;
+  height: 56px;
 }
-.welcome-mark.bad {
-  background: rgba(239,68,68,0.16);
-  color: #f87171;
-  box-shadow: 0 0 0 1px rgba(248,113,113,0.35);
+.welcome-verify-status .verify-check-anim.fail circle {
+  stroke: rgba(248, 113, 113, 0.9);
 }
-.welcome-mark svg {
-  width: 12px;
-  height: 12px;
+.welcome-verify-status .verify-check-anim.fail path {
+  stroke: #f87171;
+}
+.welcome-verify-status .welcome-result-text {
+  color: #b8f5c8;
+  font-size: 0.95rem;
+  font-weight: 750;
+}
+.welcome-verify-status .welcome-result-text.bad {
+  color: #ffb4bc;
+}
+.welcome-verify-status .verify-spinner {
+  width: 28px;
+  height: 28px;
+  margin: 0 auto;
+  border-width: 2.5px;
 }
 .welcome-actions-locked .welcome-login,
 .welcome-actions-locked .welcome-skip {
@@ -2582,6 +2616,7 @@ body.session-checking > :not(#sessionBoot):not(script) {
   opacity: 0.38;
   cursor: not-allowed;
 }
+
 .welcome-hint {
   margin: 14px 0 0;
   color: #71717a;
@@ -6678,16 +6713,17 @@ body.verify-mode #accountBtn {
     <h1 id="welcomeTitle" class="welcome-title">Welcome to<br><span>Rhymo.</span></h1>
     <p class="welcome-copy">Check your servers, bot status, and activity in one place.</p>
     <div class="welcome-verify" id="welcomeVerifyPanel">
+      <div class="verify-brand">Rhymo Verification</div>
       <p class="welcome-verify-title">Human check</p>
-      <p class="welcome-verify-copy">Complete a quick check before you continue. This helps keep the site clear of bots.</p>
-      <div class="welcome-verify-row">
+      <p class="welcome-verify-copy">Complete a quick check before you continue.</p>
+      <div class="welcome-verify-row" id="welcomeHumanRow">
         <button type="button" class="welcome-verify-box" id="welcomeHumanBox" aria-pressed="false" aria-label="I am human">
           <svg class="tick" viewBox="0 0 24 24" fill="none" stroke="#c4b5fd" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>
         </button>
-        <label class="welcome-verify-label" for="welcomeHumanBox" id="welcomeHumanLabel">I am human</label>
+        <span class="welcome-verify-label" id="welcomeHumanLabel">I am human</span>
       </div>
       <div class="welcome-verify-actions">
-        <button type="button" class="welcome-verify-btn" id="welcomeVerifyBtn" disabled>Verify</button>
+        <button type="button" class="welcome-verify-btn" id="welcomeVerifyBtn" disabled>Continue</button>
         <div class="welcome-verify-status" id="welcomeVerifyStatus" aria-live="polite"></div>
       </div>
     </div>
@@ -8331,19 +8367,36 @@ function resetWelcomeHumanUI() {
 function setWelcomeHumanStatus(kind, text) {
   const status = $("welcomeVerifyStatus");
   if (!status) return;
+  status.classList.remove("has-result");
   if (kind === "loading") {
-    status.innerHTML = '<span class="spin" aria-hidden="true"></span><span>' + text + '</span>';
+    status.innerHTML = '<span class="verify-spinner" aria-hidden="true"></span><span>' + text + '</span>';
     return;
   }
   if (kind === "ok") {
-    status.innerHTML = '<span class="welcome-mark ok" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span><span>' + text + '</span>';
+    status.classList.add("has-result");
+    status.innerHTML =
+      '<div class="verify-check-anim" aria-hidden="true">' +
+        '<svg viewBox="0 0 52 52">' +
+          '<circle cx="26" cy="26" r="24" fill="none"/>' +
+          '<path fill="none" d="M14 27 l8 8 l16 -16"/>' +
+        '</svg>' +
+      '</div>' +
+      '<span class="welcome-result-text">' + (text || "Verified Successfully") + '</span>';
     return;
   }
   if (kind === "bad") {
-    status.innerHTML = '<span class="welcome-mark bad" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span><span>' + text + '</span>';
+    status.classList.add("has-result");
+    status.innerHTML =
+      '<div class="verify-check-anim fail" aria-hidden="true">' +
+        '<svg viewBox="0 0 52 52">' +
+          '<circle cx="26" cy="26" r="24" fill="none"/>' +
+          '<path fill="none" d="M18 18 l16 16 M34 18 l-16 16"/>' +
+        '</svg>' +
+      '</div>' +
+      '<span class="welcome-result-text bad">' + (text || "Verification failed") + '</span>';
     return;
   }
-  status.textContent = text || "";
+  status.innerHTML = text ? ('<span>' + text + '</span>') : '';
 }
 
 async function runWelcomeHumanCheck() {
@@ -8354,7 +8407,7 @@ async function runWelcomeHumanCheck() {
     return;
   }
   if (btn) btn.disabled = true;
-  setWelcomeHumanStatus("loading", "Checking…");
+  setWelcomeHumanStatus("loading", "Verifying that you’re human");
   // Short intentional delay so bots racing the form do not instantly pass
   await new Promise((r) => setTimeout(r, 900 + Math.floor(Math.random() * 500)));
   // Soft client checks
@@ -8370,7 +8423,7 @@ async function runWelcomeHumanCheck() {
   }
   setSiteHumanOk(true);
   setWelcomeActionLock(false);
-  setWelcomeHumanStatus("ok", "Verified");
+  setWelcomeHumanStatus("ok", "Verified Successfully");
   const login = $("welcomeLoginBtn");
   if (login) login.focus({ preventScroll: true });
 }
@@ -8378,10 +8431,12 @@ async function runWelcomeHumanCheck() {
 function wireWelcomeHumanCheck() {
   const box = $("welcomeHumanBox");
   const label = $("welcomeHumanLabel");
+  const row = $("welcomeHumanRow");
   const btn = $("welcomeVerifyBtn");
   if (!box || box.dataset.wired === "1") return;
   box.dataset.wired = "1";
-  const toggle = () => {
+  const toggle = (e) => {
+    if (e) e.preventDefault();
     const on = !box.classList.contains("checked");
     box.classList.toggle("checked", on);
     box.setAttribute("aria-pressed", on ? "true" : "false");
@@ -8389,8 +8444,15 @@ function wireWelcomeHumanCheck() {
     setWelcomeHumanStatus("", "");
   };
   box.addEventListener("click", toggle);
-  if (label) label.addEventListener("click", (e) => { e.preventDefault(); toggle(); });
-  if (btn) btn.addEventListener("click", () => { runWelcomeHumanCheck(); });
+  if (label) label.addEventListener("click", toggle);
+  if (row) row.addEventListener("click", (e) => {
+    if (e.target === btn) return;
+    toggle(e);
+  });
+  if (btn) btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    runWelcomeHumanCheck();
+  });
 }
 
 function setWelcomeScreenVisible(visible) {
