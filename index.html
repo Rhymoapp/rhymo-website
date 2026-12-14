@@ -13114,10 +13114,11 @@ document.getElementById("discoveryRefreshBtn")?.addEventListener("click", () => 
     let failMsg = null;
     try {
       const base =
+        (typeof API_BASE_URL !== "undefined" && API_BASE_URL) ||
+        (typeof window.API_BASE_URL === "string" && window.API_BASE_URL) ||
         (typeof API_BASE !== "undefined" && API_BASE) ||
-        (typeof window.API_BASE === "string" && window.API_BASE) ||
-        "";
-      const url = (base || "").replace(/\/+$/, "") + "/api/verify/complete";
+        "https://rhymo-auth-backend-nine.vercel.app";
+      const url = String(base).replace(/\/+$/, "") + "/api/verify/complete";
       const response = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
@@ -13126,7 +13127,11 @@ document.getElementById("discoveryRefreshBtn")?.addEventListener("click", () => 
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) {
-        failMsg = data.error || ("Verification failed (" + response.status + ").");
+        failMsg = data.error || (
+          response.status === 405
+            ? "Backend route missing or wrong API URL (405). Redeploy server.js with /api/verify/complete."
+            : ("Verification failed (" + response.status + ").")
+        );
       } else {
         result = data;
       }
