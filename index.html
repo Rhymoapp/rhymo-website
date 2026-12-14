@@ -6079,6 +6079,137 @@ main,
   background: rgba(16, 16, 28, 0.45);
 }
 
+
+/* ===== GIF avatar + dashboard upgrade ===== */
+#headerAvatar,
+#profileAvatar,
+#settingsAvatar,
+#creatorAvatar,
+img.avatar,
+img.profile-pic,
+.dash-avatar img {
+  image-rendering: auto;
+  /* keep GIFs animated; never freeze via filters that promote static frames */
+  object-fit: cover !important;
+  background: rgba(0,0,0,0.25);
+}
+/* Larger dashboard avatar so animated PFPs read clearly */
+#page-dashboard .dash-avatar,
+#page-dashboard .owner-avatar-wrap.dash-avatar {
+  width: 96px !important;
+  height: 96px !important;
+  border-radius: 50% !important;
+  overflow: hidden !important;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.35), 0 12px 36px rgba(108, 92, 231, 0.25);
+}
+#page-dashboard .dash-avatar img,
+#page-dashboard #profileAvatar,
+#page-dashboard img.profile-pic {
+  width: 96px !important;
+  height: 96px !important;
+  border-radius: 50% !important;
+  object-fit: cover !important;
+}
+#page-dashboard .dash-hero {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(167, 139, 250, 0.22);
+  background:
+    radial-gradient(ellipse 80% 60% at 10% 0%, rgba(167,139,250,0.16), transparent 55%),
+    rgba(16, 16, 28, 0.94);
+}
+#page-dashboard .dash-hero-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px 24px;
+}
+#page-dashboard .dash-hero-copy {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+#page-dashboard .dash-kicker {
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+#page-dashboard .profile-name {
+  font-size: 1.45rem;
+  font-weight: 700;
+  line-height: 1.2;
+  margin: 0 0 4px;
+}
+#page-dashboard .dash-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 6px;
+}
+#page-dashboard .pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  background: rgba(139, 92, 246, 0.16);
+  border: 1px solid rgba(139, 92, 246, 0.28);
+  color: var(--text);
+}
+#page-dashboard .owner-pill {
+  display: none;
+  background: rgba(250, 204, 21, 0.14);
+  border-color: rgba(250, 204, 21, 0.35);
+  color: #fde68a;
+}
+#page-dashboard .owner-pill.show {
+  display: inline-flex;
+}
+#page-dashboard .dash-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+#page-dashboard .dash-quick {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  margin-top: 4px;
+}
+#page-dashboard .dash-quick .panel {
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+  border: 1px solid rgba(139, 92, 246, 0.16);
+}
+#page-dashboard .dash-quick .panel:hover {
+  transform: translateY(-2px);
+  border-color: rgba(167, 139, 250, 0.4);
+}
+#page-dashboard .dash-quick h3 {
+  margin: 0 0 6px;
+  font-size: 1rem;
+}
+#page-dashboard .dash-quick p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+@media (max-width: 600px) {
+  #page-dashboard .dash-avatar,
+  #page-dashboard .owner-avatar-wrap.dash-avatar,
+  #page-dashboard .dash-avatar img,
+  #page-dashboard #profileAvatar {
+    width: 80px !important;
+    height: 80px !important;
+  }
+  #page-dashboard .profile-name {
+    font-size: 1.25rem;
+  }
+}
+
 </style>
 </head>
 <body class="session-checking layout-legacy">
@@ -6235,7 +6366,7 @@ main,
 <section class="page" id="page-dashboard">
   <div class="eyebrow">Workspace</div>
   <h1>Dashboard</h1>
-  <p class="sub">Your account and the shortcuts you reach for first.</p>
+  <p class="sub">Your Discord profile and the shortcuts you use most.</p>
 
   <div class="grid dash-grid">
     <article class="panel full dash-hero">
@@ -6246,13 +6377,13 @@ main,
         </span>
         <div class="dash-hero-copy">
           <div class="dash-kicker">Signed in profile</div>
-          <div class="profile-name" id="profileName">Checking login...</div>
+          <div class="profile-name" id="profileName">Checking login…</div>
           <div class="muted" id="profileId"></div>
           <div class="dash-pills">
-            <span class="pill" id="authBadge">Checking login...</span>
+            <span class="pill" id="authBadge">Checking login…</span>
             <span class="pill owner-pill" id="ownerStatusPill">Owner</span>
           </div>
-          <p id="accountMessage" class="muted dash-msg">Checking login...</p>
+          <p id="accountMessage" class="muted dash-msg">Checking login…</p>
           <div class="actions dash-actions">
             <button class="btn-discord" id="dashboardLoginBtn">
               <svg viewBox="0 0 24 24" fill="#5865F2" aria-hidden="true"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
@@ -7737,10 +7868,7 @@ function setUser(user) {
     return;
   }
 
-  const avatar = user.avatarUrl
-    || (user.avatar && user.id
-      ? `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=128`
-      : fallbackAvatar);
+  const avatar = discordAvatarUrl(user, 256) || user.avatarUrl || fallbackAvatar;
   const displayName = user.global_name || user.globalName || user.username || "Discord user";
   const applyAvatar = (el) => {
     if (!el) return;
@@ -10933,13 +11061,33 @@ async function refreshHomeServers() {
 }
 
 
-function creatorAvatarUrl(user) {
+
+function discordAvatarUrl(user, size = 128) {
   if (!user) return null;
+  if (user.avatarUrl && typeof user.avatarUrl === "string") {
+    // Prefer provided URL but upgrade size / animated when possible
+    let url = user.avatarUrl;
+    if (user.avatar && user.id && String(user.avatar).startsWith("a_")) {
+      url = `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.gif?size=${size}`;
+    } else if (user.avatar && user.id) {
+      url = `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=${size}`;
+    }
+    return url;
+  }
   if (user.avatar && user.id) {
     const anim = String(user.avatar).startsWith("a_");
-    return `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.${anim ? "gif" : "png"}?size=128`;
+    return `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.${anim ? "gif" : "png"}?size=${size}`;
+  }
+  if (user.id) {
+    // Default Discord embed avatar (user discriminator deprecated; use id modulo)
+    const idx = Number(BigInt(user.id) % 6n);
+    return `https://cdn.discordapp.com/embed/avatars/${idx}.png`;
   }
   return null;
+}
+
+function creatorAvatarUrl(user) {
+  return discordAvatarUrl(user, 256);
 }
 
 function setCreatorAvatar(url) {
@@ -12531,6 +12679,7 @@ document.getElementById("discoveryRefreshBtn")?.addEventListener("click", () => 
   setTimeout(unlock, 2000);
   setTimeout(unlock, 5000);
 })();
+
 </script>
 
 </body>
