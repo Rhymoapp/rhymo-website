@@ -2449,6 +2449,139 @@ body.session-checking > :not(#sessionBoot):not(script) {
 .welcome-skip:disabled {
   cursor: wait;
 }
+
+.welcome-verify {
+  max-width: 360px;
+  margin: 28px auto 0;
+  padding: 18px 16px;
+  border-radius: 18px;
+  border: 1px solid rgba(255,255,255,0.08);
+  background: rgba(12, 14, 22, 0.72);
+  text-align: left;
+  opacity: 0;
+  transform: translateY(30px);
+  animation: welcomeRise 0.65s cubic-bezier(0.2,0.8,0.2,1) 0.85s both;
+}
+.welcome-verify-title {
+  margin: 0 0 6px;
+  color: #e4e4e7;
+  font-size: 14px;
+  font-weight: 700;
+}
+.welcome-verify-copy {
+  margin: 0 0 14px;
+  color: #a1a1aa;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.welcome-verify-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.welcome-verify-box {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  border: 2px solid rgba(167,139,250,0.55);
+  background: rgba(0,0,0,0.25);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.welcome-verify-box.checked {
+  border-color: #a78bfa;
+  background: rgba(139,92,246,0.25);
+}
+.welcome-verify-box .tick {
+  width: 12px;
+  height: 12px;
+  opacity: 0;
+  transform: scale(0.6);
+  transition: 0.18s ease;
+}
+.welcome-verify-box.checked .tick {
+  opacity: 1;
+  transform: scale(1);
+}
+.welcome-verify-label {
+  color: #d4d4d8;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+}
+.welcome-verify-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.welcome-verify-btn {
+  border: 0;
+  border-radius: 999px;
+  padding: 10px 16px;
+  background: linear-gradient(135deg, #7c3aed, #6366f1);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.welcome-verify-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.welcome-verify-status {
+  min-height: 22px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #a1a1aa;
+  font-size: 12px;
+  font-weight: 600;
+}
+.welcome-verify-status .spin {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.2);
+  border-top-color: #c4b5fd;
+  animation: sessionSpin 0.8s linear infinite;
+}
+.welcome-mark {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.welcome-mark.ok {
+  background: rgba(34,197,94,0.18);
+  color: #4ade80;
+  box-shadow: 0 0 0 1px rgba(74,222,128,0.35);
+}
+.welcome-mark.bad {
+  background: rgba(239,68,68,0.16);
+  color: #f87171;
+  box-shadow: 0 0 0 1px rgba(248,113,113,0.35);
+}
+.welcome-mark svg {
+  width: 12px;
+  height: 12px;
+}
+.welcome-actions-locked .welcome-login,
+.welcome-actions-locked .welcome-skip {
+  opacity: 0.38;
+  filter: grayscale(0.35);
+  pointer-events: none;
+}
+.welcome-login:disabled,
+.welcome-skip:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
 .welcome-hint {
   margin: 14px 0 0;
   color: #71717a;
@@ -6544,6 +6677,20 @@ body.verify-mode #accountBtn {
     <p class="welcome-eyebrow">Rhymo</p>
     <h1 id="welcomeTitle" class="welcome-title">Welcome to<br><span>Rhymo.</span></h1>
     <p class="welcome-copy">Check your servers, bot status, and activity in one place.</p>
+    <div class="welcome-verify" id="welcomeVerifyPanel">
+      <p class="welcome-verify-title">Human check</p>
+      <p class="welcome-verify-copy">Complete a quick check before you continue. This helps keep the site clear of bots.</p>
+      <div class="welcome-verify-row">
+        <button type="button" class="welcome-verify-box" id="welcomeHumanBox" aria-pressed="false" aria-label="I am human">
+          <svg class="tick" viewBox="0 0 24 24" fill="none" stroke="#c4b5fd" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>
+        </button>
+        <label class="welcome-verify-label" for="welcomeHumanBox" id="welcomeHumanLabel">I am human</label>
+      </div>
+      <div class="welcome-verify-actions">
+        <button type="button" class="welcome-verify-btn" id="welcomeVerifyBtn" disabled>Verify</button>
+        <div class="welcome-verify-status" id="welcomeVerifyStatus" aria-live="polite"></div>
+      </div>
+    </div>
     <button id="welcomeLoginBtn" class="btn-discord welcome-login" disabled>
       <svg viewBox="0 0 24 24" fill="#5865F2" aria-hidden="true"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
       Continue with Discord
@@ -8083,7 +8230,14 @@ function login() {
   const el = $(id);
   if (el) el.addEventListener("click", login);
 });
-if ($("welcomeLoginBtn")) $("welcomeLoginBtn").addEventListener("click", login);
+if ($("welcomeLoginBtn")) $("welcomeLoginBtn").addEventListener("click", () => {
+  if (!hasSiteHumanOk()) {
+    setWelcomeHumanStatus("bad", "Verify first.");
+    setWelcomeActionLock(true);
+    return;
+  }
+  login();
+});
 if ($("welcomeSkipBtn")) $("welcomeSkipBtn").addEventListener("click", continueWithoutAccount);
 
 async function request(path, options = {}) {
@@ -8119,12 +8273,124 @@ let aiRequestVersion = 0;
 let welcomeButtonTimer = null;
 let welcomeHideTimer = null;
 
+const SITE_HUMAN_KEY = "rhymo_site_human_ok";
+const SITE_HUMAN_MS = 1000 * 60 * 60 * 24 * 30; // 30 days
+
+function hasSiteHumanOk() {
+  try {
+    const raw = localStorage.getItem(SITE_HUMAN_KEY);
+    if (!raw) return false;
+    const data = JSON.parse(raw);
+    if (!data || !data.at) return false;
+    return (Date.now() - Number(data.at)) < SITE_HUMAN_MS;
+  } catch {
+    return false;
+  }
+}
+
+function setSiteHumanOk(ok) {
+  try {
+    if (ok) localStorage.setItem(SITE_HUMAN_KEY, JSON.stringify({ at: Date.now() }));
+    else localStorage.removeItem(SITE_HUMAN_KEY);
+  } catch {}
+}
+
+function clearSiteHumanOk() {
+  setSiteHumanOk(false);
+}
+
 function hasSkippedWelcome() {
   try {
     return sessionStorage.getItem("rhymo_welcome_skipped") === "true";
   } catch {
     return false;
   }
+}
+
+function setWelcomeActionLock(locked) {
+  const screen = $("welcomeScreen");
+  const button = $("welcomeLoginBtn");
+  const skipButton = $("welcomeSkipBtn");
+  if (screen) screen.classList.toggle("welcome-actions-locked", !!locked);
+  if (button) button.disabled = !!locked;
+  if (skipButton) skipButton.disabled = !!locked;
+}
+
+function resetWelcomeHumanUI() {
+  const box = $("welcomeHumanBox");
+  const btn = $("welcomeVerifyBtn");
+  const status = $("welcomeVerifyStatus");
+  if (box) {
+    box.classList.remove("checked");
+    box.setAttribute("aria-pressed", "false");
+  }
+  if (btn) btn.disabled = true;
+  if (status) status.innerHTML = "";
+}
+
+function setWelcomeHumanStatus(kind, text) {
+  const status = $("welcomeVerifyStatus");
+  if (!status) return;
+  if (kind === "loading") {
+    status.innerHTML = '<span class="spin" aria-hidden="true"></span><span>' + text + '</span>';
+    return;
+  }
+  if (kind === "ok") {
+    status.innerHTML = '<span class="welcome-mark ok" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span><span>' + text + '</span>';
+    return;
+  }
+  if (kind === "bad") {
+    status.innerHTML = '<span class="welcome-mark bad" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span><span>' + text + '</span>';
+    return;
+  }
+  status.textContent = text || "";
+}
+
+async function runWelcomeHumanCheck() {
+  const btn = $("welcomeVerifyBtn");
+  const box = $("welcomeHumanBox");
+  if (!box || !box.classList.contains("checked")) {
+    setWelcomeHumanStatus("bad", "Tick the box first.");
+    return;
+  }
+  if (btn) btn.disabled = true;
+  setWelcomeHumanStatus("loading", "Checking…");
+  // Short intentional delay so bots racing the form do not instantly pass
+  await new Promise((r) => setTimeout(r, 900 + Math.floor(Math.random() * 500)));
+  // Soft client checks
+  const ok = !!(window.isSecureContext || location.protocol === "https:" || location.hostname === "localhost")
+    && !document.hidden
+    && typeof navigator !== "undefined";
+  if (!ok) {
+    setSiteHumanOk(false);
+    setWelcomeActionLock(true);
+    setWelcomeHumanStatus("bad", "Check failed. Try again.");
+    if (btn) btn.disabled = false;
+    return;
+  }
+  setSiteHumanOk(true);
+  setWelcomeActionLock(false);
+  setWelcomeHumanStatus("ok", "Verified");
+  const login = $("welcomeLoginBtn");
+  if (login) login.focus({ preventScroll: true });
+}
+
+function wireWelcomeHumanCheck() {
+  const box = $("welcomeHumanBox");
+  const label = $("welcomeHumanLabel");
+  const btn = $("welcomeVerifyBtn");
+  if (!box || box.dataset.wired === "1") return;
+  box.dataset.wired = "1";
+  const toggle = () => {
+    const on = !box.classList.contains("checked");
+    box.classList.toggle("checked", on);
+    box.setAttribute("aria-pressed", on ? "true" : "false");
+    if (btn) btn.disabled = !on;
+    setWelcomeHumanStatus("", "");
+  };
+  box.addEventListener("click", toggle);
+  if (label) label.addEventListener("click", (e) => { e.preventDefault(); toggle(); });
+  if (btn) btn.addEventListener("click", () => { runWelcomeHumanCheck(); });
 }
 
 function setWelcomeScreenVisible(visible) {
@@ -8145,8 +8411,14 @@ function setWelcomeScreenVisible(visible) {
   });
 
   if (visible) {
-    button.disabled = true;
-    if (skipButton) skipButton.disabled = true;
+    wireWelcomeHumanCheck();
+    const humanOk = hasSiteHumanOk();
+    resetWelcomeHumanUI();
+    setWelcomeActionLock(true);
+    if (humanOk) {
+      // Still require a fresh checkbox pass when the welcome screen is shown again
+      // (including after logout). Keep actions locked until Verify succeeds.
+    }
     screen.hidden = false;
     screen.setAttribute("aria-hidden", "false");
     screen.classList.remove("is-visible");
@@ -8154,11 +8426,10 @@ function setWelcomeScreenVisible(visible) {
     screen.classList.add("is-visible");
     welcomeButtonTimer = setTimeout(() => {
       if (!currentUser && screen.classList.contains("is-visible")) {
-        button.disabled = false;
-        if (skipButton) skipButton.disabled = false;
-        button.focus({ preventScroll: true });
+        const box = $("welcomeHumanBox");
+        if (box) box.focus({ preventScroll: true });
       }
-    }, 1650);
+    }, 900);
   } else {
     button.disabled = true;
     if (skipButton) skipButton.disabled = true;
@@ -8171,6 +8442,11 @@ function setWelcomeScreenVisible(visible) {
 }
 
 function continueWithoutAccount() {
+  if (!hasSiteHumanOk()) {
+    setWelcomeHumanStatus("bad", "Verify first.");
+    setWelcomeActionLock(true);
+    return;
+  }
   try { sessionStorage.setItem("rhymo_welcome_skipped", "true"); } catch {}
   setWelcomeScreenVisible(false);
   showPage("home");
@@ -8182,6 +8458,10 @@ function setUser(user) {
   document.body.classList.toggle("user-logged-in", loggedIn);
   if (loggedIn) {
     try { sessionStorage.removeItem("rhymo_welcome_skipped"); } catch {}
+  } else {
+    // Logout / signed out: force human check again on welcome
+    try { sessionStorage.removeItem("rhymo_welcome_skipped"); } catch {}
+    clearSiteHumanOk();
   }
   setWelcomeScreenVisible(!loggedIn && !hasSkippedWelcome());
 
