@@ -13112,31 +13112,33 @@ document.getElementById("discoveryRefreshBtn")?.addEventListener("click", () => 
 
     let result = null;
     let failMsg = null;
+    // Always hit the Vercel API host. Never post to GitHub Pages.
+    const url = "https://rhymo-auth-backend-nine.vercel.app/api/verify/complete";
     try {
-      const base =
-        (typeof API_BASE_URL !== "undefined" && API_BASE_URL) ||
-        (typeof window.API_BASE_URL === "string" && window.API_BASE_URL) ||
-        (typeof API_BASE !== "undefined" && API_BASE) ||
-        "https://rhymo-auth-backend-nine.vercel.app";
-      const url = String(base).replace(/\/+$/, "") + "/api/verify/complete";
       const response = await fetch(url, {
         method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({ token }),
-        credentials: "include"
+        mode: "cors",
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        body: JSON.stringify({ token: String(token) }),
+        credentials: "omit"
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) {
-        failMsg = data.error || (
-          response.status === 405
-            ? "Backend route missing or wrong API URL (405). Redeploy server.js with /api/verify/complete."
-            : ("Verification failed (" + response.status + ").")
-        );
+        if (data && data.error) {
+          failMsg = data.error;
+        } else if (response.status === 405) {
+          failMsg = "Request hit the wrong host (405). Hard refresh the page, then open a new link from Discord.";
+        } else {
+          failMsg = "Verification failed (" + response.status + ").";
+        }
       } else {
         result = data;
       }
     } catch (e) {
-      failMsg = "Could not reach the Rhymo backend. Try again in a moment.";
+      failMsg = "Could not reach the Rhymo backend. Check your connection and try again.";
     }
 
     const wait = Math.max(0, VERIFY_MIN_MS - (Date.now() - started));
