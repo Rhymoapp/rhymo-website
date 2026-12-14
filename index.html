@@ -6379,6 +6379,152 @@ img.profile-pic {
   }
 }
 
+
+/* ===== Web captcha verification page ===== */
+#page-verify {
+  min-height: 70vh;
+  display: none;
+}
+#page-verify.active,
+#page-verify:not([hidden]) {
+  display: block;
+}
+body.verify-mode .sidebar,
+body.verify-mode #drawer,
+body.verify-mode #menuBtn,
+body.verify-mode .topbar .top-search-wrap,
+body.verify-mode #accountBtn {
+  /* keep topbar brand; hide noisy chrome */
+}
+.verify-wrap {
+  max-width: 440px;
+  margin: 24px auto 48px;
+  padding: 0 16px;
+}
+.verify-card {
+  padding: 28px 22px 24px;
+  border-radius: 20px;
+  border: 1px solid rgba(167, 139, 250, 0.28);
+  background:
+    radial-gradient(ellipse 90% 70% at 10% 0%, rgba(167,139,250,0.18), transparent 55%),
+    rgba(16, 14, 28, 0.94);
+  box-shadow: 0 18px 40px rgba(0,0,0,0.28);
+  text-align: center;
+}
+.verify-brand {
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(196, 181, 253, 0.9);
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+.verify-card h1 {
+  margin: 0 0 8px;
+  font-size: 1.45rem;
+}
+.verify-card .sub {
+  margin: 0 0 20px;
+  color: var(--muted);
+}
+.verify-check-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 0 auto 16px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,0.1);
+  background: rgba(255,255,255,0.04);
+  cursor: pointer;
+  user-select: none;
+  width: fit-content;
+  max-width: 100%;
+}
+.verify-check-row input {
+  width: 18px;
+  height: 18px;
+  accent-color: #7c5cff;
+}
+.verify-loading {
+  padding: 18px 8px 8px;
+}
+.verify-spinner {
+  width: 42px;
+  height: 42px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  border: 3px solid rgba(167,139,250,0.2);
+  border-top-color: #a78bfa;
+  animation: verifySpin 0.8s linear infinite;
+}
+@keyframes verifySpin {
+  to { transform: rotate(360deg); }
+}
+.verify-loading-text {
+  margin: 0;
+  font-weight: 600;
+  color: #efe9ff;
+}
+.verify-success-text {
+  margin: 12px 0 6px;
+  font-size: 1.2rem;
+  font-weight: 750;
+  color: #b8f5c8;
+}
+.verify-check-anim {
+  width: 64px;
+  height: 64px;
+  margin: 8px auto 0;
+}
+.verify-check-anim svg {
+  width: 64px;
+  height: 64px;
+}
+.verify-check-anim circle {
+  stroke: rgba(125, 255, 156, 0.85);
+  stroke-width: 2.5;
+  stroke-dasharray: 160;
+  stroke-dashoffset: 160;
+  animation: verifyCircle 0.6s ease forwards;
+}
+.verify-check-anim path {
+  stroke: #7dff9c;
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 50;
+  stroke-dashoffset: 50;
+  animation: verifyTick 0.35s 0.35s ease forwards;
+}
+@keyframes verifyCircle {
+  to { stroke-dashoffset: 0; }
+}
+@keyframes verifyTick {
+  to { stroke-dashoffset: 0; }
+}
+.verify-error {
+  padding: 8px;
+}
+.verify-error p {
+  color: #ffb4bc;
+  margin: 0 0 12px;
+}
+#verifyReturnBtn {
+  display: inline-flex;
+  margin-top: 14px;
+  text-decoration: none;
+}
+#verifyStartBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+@media (max-width: 600px) {
+  .verify-wrap { margin-top: 12px; }
+  .verify-card { padding: 22px 16px; }
+}
+
 </style>
 </head>
 <body class="session-checking layout-legacy">
@@ -7234,6 +7380,48 @@ img.profile-pic {
     <div id="discoveryPager" class="discovery-pager" role="navigation" aria-label="Discovery pages"></div>
   </div>
 </section>
+
+<section class="page" id="page-verify" hidden>
+  <div class="verify-wrap">
+    <div class="verify-card" id="verifyCard">
+      <div class="verify-brand">Rhymo Verification</div>
+      <h1 id="verifyTitle">Human check</h1>
+      <p class="sub" id="verifySub">Complete a quick check to finish server verification.</p>
+
+      <div id="verifyIdle">
+        <label class="verify-check-row" id="verifyCheckRow">
+          <input type="checkbox" id="verifyHumanBox">
+          <span>I am human</span>
+        </label>
+        <button type="button" class="btn primary" id="verifyStartBtn" disabled>Continue</button>
+        <p class="muted" id="verifyHint">This page only opens from a Discord verification link.</p>
+      </div>
+
+      <div id="verifyLoading" class="verify-loading" hidden>
+        <div class="verify-spinner" aria-hidden="true"></div>
+        <p class="verify-loading-text">Verifying that you’re human</p>
+      </div>
+
+      <div id="verifySuccess" class="verify-success" hidden>
+        <div class="verify-check-anim" aria-hidden="true">
+          <svg viewBox="0 0 52 52">
+            <circle cx="26" cy="26" r="24" fill="none"/>
+            <path fill="none" d="M14 27 l8 8 l16 -16"/>
+          </svg>
+        </div>
+        <p class="verify-success-text">Verified Successfully</p>
+        <p class="muted" id="verifySuccessDetail">Your roles were updated.</p>
+        <a class="btn primary" id="verifyReturnBtn" href="https://discord.com/channels/@me" target="_blank" rel="noopener noreferrer">Return to server</a>
+      </div>
+
+      <div id="verifyError" class="verify-error" hidden>
+        <p id="verifyErrorText">Something went wrong.</p>
+        <button type="button" class="btn" id="verifyRetryBtn">Try again</button>
+      </div>
+    </div>
+  </div>
+</section>
+
 
 <section class="page" id="page-settings">
   <div class="eyebrow">Account</div><h1>Settings</h1><p class="sub">Your account, accent color, language, and the invite link to add Rhymo.</p>
@@ -12851,6 +13039,182 @@ document.getElementById("discoveryRefreshBtn")?.addEventListener("click", () => 
   setTimeout(unlock, 500);
   setTimeout(unlock, 2000);
   setTimeout(unlock, 5000);
+})();
+</script>
+
+
+<script>
+/* ===== Web captcha verification ===== */
+(function () {
+  const VERIFY_MIN_MS = 1600;
+
+  function getVerifyTokenFromLocation() {
+    try {
+      const hash = String(location.hash || "");
+      // #verify?token=...
+      if (hash.startsWith("#verify")) {
+        const q = hash.indexOf("?");
+        if (q !== -1) {
+          const params = new URLSearchParams(hash.slice(q + 1));
+          const t = params.get("token");
+          if (t) return t;
+        }
+      }
+      const search = new URLSearchParams(location.search || "");
+      return search.get("token");
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function showVerifyPage(show) {
+    const page = document.getElementById("page-verify");
+    if (!page) return;
+    if (show) {
+      page.hidden = false;
+      page.classList.add("active");
+      document.body.classList.add("verify-mode");
+      // Hide other pages
+      document.querySelectorAll("section.page").forEach((sec) => {
+        if (sec.id !== "page-verify") {
+          sec.classList.remove("active");
+        }
+      });
+    } else {
+      page.hidden = true;
+      page.classList.remove("active");
+      document.body.classList.remove("verify-mode");
+    }
+  }
+
+  function setVerifyState(state) {
+    const idle = document.getElementById("verifyIdle");
+    const loading = document.getElementById("verifyLoading");
+    const success = document.getElementById("verifySuccess");
+    const error = document.getElementById("verifyError");
+    if (idle) idle.hidden = state !== "idle";
+    if (loading) loading.hidden = state !== "loading";
+    if (success) success.hidden = state !== "success";
+    if (error) error.hidden = state !== "error";
+  }
+
+  async function runVerification() {
+    const token = getVerifyTokenFromLocation();
+    const errText = document.getElementById("verifyErrorText");
+    if (!token) {
+      setVerifyState("error");
+      if (errText) errText.textContent = "Missing verification token. Open the link from Discord again.";
+      return;
+    }
+
+    setVerifyState("loading");
+    const started = Date.now();
+
+    let result = null;
+    let failMsg = null;
+    try {
+      const base =
+        (typeof API_BASE !== "undefined" && API_BASE) ||
+        (typeof window.API_BASE === "string" && window.API_BASE) ||
+        "";
+      const url = (base || "").replace(/\/+$/, "") + "/api/verify/complete";
+      const response = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ token }),
+        credentials: "include"
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        failMsg = data.error || ("Verification failed (" + response.status + ").");
+      } else {
+        result = data;
+      }
+    } catch (e) {
+      failMsg = "Could not reach the Rhymo backend. Try again in a moment.";
+    }
+
+    const wait = Math.max(0, VERIFY_MIN_MS - (Date.now() - started));
+    if (wait) await new Promise((r) => setTimeout(r, wait));
+
+    if (failMsg) {
+      setVerifyState("error");
+      if (errText) errText.textContent = failMsg;
+      return;
+    }
+
+    const detail = document.getElementById("verifySuccessDetail");
+    const ret = document.getElementById("verifyReturnBtn");
+    if (detail) {
+      detail.textContent = result && result.guildName
+        ? ("Access updated for " + result.guildName + ".")
+        : "Your roles were updated.";
+    }
+    if (ret && result && result.returnUrl) {
+      ret.href = result.returnUrl;
+    } else if (ret && result && result.guildId) {
+      ret.href = "https://discord.com/channels/" + result.guildId;
+    }
+    setVerifyState("success");
+  }
+
+  function bootVerify() {
+    const token = getVerifyTokenFromLocation();
+    const isVerifyHash = /^#verify\b/.test(String(location.hash || ""));
+    if (!isVerifyHash && !token) {
+      showVerifyPage(false);
+      return;
+    }
+    showVerifyPage(true);
+    setVerifyState("idle");
+
+    const box = document.getElementById("verifyHumanBox");
+    const start = document.getElementById("verifyStartBtn");
+    const retry = document.getElementById("verifyRetryBtn");
+    const hint = document.getElementById("verifyHint");
+
+    if (!token && hint) {
+      hint.textContent = "Open this page from the Verify on Web button in Discord.";
+    }
+    if (box && start) {
+      start.disabled = !box.checked;
+      box.onchange = () => {
+        start.disabled = !box.checked;
+      };
+      start.onclick = () => {
+        if (!box.checked) return;
+        runVerification();
+      };
+    }
+    if (retry) {
+      retry.onclick = () => {
+        setVerifyState("idle");
+        if (box) box.checked = false;
+        if (start) start.disabled = true;
+      };
+    }
+  }
+
+  // Hook hash routing if site uses showPage
+  const orig = window.showPage;
+  if (typeof orig === "function") {
+    window.showPage = function (id) {
+      if (id === "verify") {
+        showVerifyPage(true);
+        setVerifyState("idle");
+        return;
+      }
+      showVerifyPage(false);
+      return orig.apply(this, arguments);
+    };
+  }
+
+  window.addEventListener("hashchange", bootVerify);
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bootVerify);
+  } else {
+    bootVerify();
+  }
 })();
 </script>
 
