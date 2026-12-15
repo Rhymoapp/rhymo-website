@@ -11032,8 +11032,8 @@ function wireAdminChat() {
 
 function updateOwnerBadges() {
   const uid = currentUser?.id ? String(currentUser.id) : "";
-  const showOwner = Boolean(uid && uid === RHYMO_OWNER_USER_ID && isOwner === true);
-  const showAdmin = Boolean(uid && isSiteAdmin === true && !showOwner);
+  const showOwner = Boolean(uid && uid === RHYMO_OWNER_USER_ID);
+  const showAdmin = Boolean(uid && uid !== RHYMO_OWNER_USER_ID && isSiteAdmin === true);
   ["headerOwnerBadge", "profileOwnerBadge", "settingsOwnerBadge"].forEach(id => {
     const el = $(id);
     if (el) el.classList.toggle("show", showOwner);
@@ -11061,20 +11061,35 @@ async function checkOwner() {
     if (typeof buildNav === "function") buildNav();
     return;
   }
+
+  // Hard lock: your Discord ID is always owner on the client.
+  // Admin never applies to the owner account.
+  const hardOwner = uid === RHYMO_OWNER_USER_ID;
+  isOwner = hardOwner;
+  isSiteAdmin = false;
+
   try {
     const response = await fetch(api("/api/admin/me"), { credentials: "include" });
-    if (!response.ok) {
+    if (response.ok) {
+      const data = await response.json();
+      if (hardOwner) {
+        isOwner = true;
+        isSiteAdmin = false;
+      } else {
+        isOwner = false;
+        isSiteAdmin = data.siteAdmin === true;
+      }
+    } else if (!hardOwner) {
       isOwner = false;
       isSiteAdmin = false;
-    } else {
-      const data = await response.json();
-      isOwner = data.owner === true && uid === RHYMO_OWNER_USER_ID;
-      isSiteAdmin = data.siteAdmin === true && !isOwner;
     }
   } catch {
-    isOwner = false;
-    isSiteAdmin = false;
+    if (!hardOwner) {
+      isOwner = false;
+      isSiteAdmin = false;
+    }
   }
+
   updateOwnerBadges();
   const announcePanel = $("announceAdminPanel");
   const changelogPanel = $("changelogAdminPanel");
