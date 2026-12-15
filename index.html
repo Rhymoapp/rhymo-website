@@ -322,12 +322,18 @@ button:disabled {
   bottom: -2px;
 }
 .admin-pill {
-  display: none;
+  display: none !important;
   background: rgba(56, 189, 248, 0.16);
   color: #7dd3fc;
   border: 1px solid rgba(125, 211, 252, 0.35);
 }
-.admin-pill.show { display: inline-flex; }
+span.pill.admin-pill {
+  display: none !important;
+}
+span.pill.admin-pill.show,
+.admin-pill.show {
+  display: inline-flex !important;
+}
 .owner-pill {
   display: none !important;
   background: color-mix(in srgb, #fbbf24 18%, rgba(0,0,0,0.25)) !important;
@@ -336,6 +342,8 @@ button:disabled {
   font-weight: 700 !important;
   margin-top: 6px;
 }
+span.pill.owner-pill { display: none !important; }
+span.pill.owner-pill.show,
 .owner-pill.show {
   display: inline-flex !important;
 }
@@ -11040,18 +11048,24 @@ function wireAdminChat() {
 function updateOwnerBadges() {
   const uid = currentUser?.id ? String(currentUser.id) : "";
   const showOwner = Boolean(uid && uid === RHYMO_OWNER_USER_ID);
+  // Admin only when API said so, never for owner, never by default
   const showAdmin = Boolean(uid && uid !== RHYMO_OWNER_USER_ID && isSiteAdmin === true);
   ["headerOwnerBadge", "profileOwnerBadge", "settingsOwnerBadge"].forEach(id => {
     const el = $(id);
-    if (el) el.classList.toggle("show", showOwner);
+    if (!el) return;
+    el.classList.toggle("show", showOwner);
   });
   ["ownerStatusPill", "settingsOwnerPill"].forEach(id => {
     const el = $(id);
-    if (el) el.classList.toggle("show", showOwner);
+    if (!el) return;
+    el.classList.toggle("show", showOwner);
+    el.style.display = showOwner ? "inline-flex" : "none";
   });
   ["adminStatusPill", "settingsAdminPill"].forEach(id => {
     const el = $(id);
-    if (el) el.classList.toggle("show", showAdmin);
+    if (!el) return;
+    el.classList.toggle("show", showAdmin);
+    el.style.display = showAdmin ? "inline-flex" : "none";
   });
 }
 
