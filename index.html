@@ -2340,8 +2340,10 @@ body.session-checking > :not(#sessionBoot):not(script) {
   z-index: 200;
   display: grid;
   place-items: center;
-  overflow: hidden;
-  padding: 28px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 28px 16px;
   background: #08090d;
   color: #fafafa;
   opacity: 0;
@@ -2382,6 +2384,8 @@ body.session-checking > :not(#sessionBoot):not(script) {
   z-index: 1;
   width: min(100%, 820px);
   text-align: center;
+  margin: auto;
+  padding: 12px 0 28px;
 }
 .welcome-eyebrow {
   margin: 0 0 22px;
@@ -2507,7 +2511,7 @@ body.session-checking > :not(#sessionBoot):not(script) {
 .welcome-verify-box {
   width: 18px;
   height: 18px;
-  border-radius: 5px;
+  border-radius: 0;
   border: 2px solid rgba(167,139,250,0.55);
   background: rgba(0,0,0,0.25);
   display: grid;
@@ -2515,6 +2519,7 @@ body.session-checking > :not(#sessionBoot):not(script) {
   flex-shrink: 0;
   cursor: pointer;
   padding: 0;
+  box-sizing: border-box;
 }
 .welcome-verify-box.checked {
   border-color: #a78bfa;
@@ -8435,24 +8440,40 @@ function wireWelcomeHumanCheck() {
   const btn = $("welcomeVerifyBtn");
   if (!box || box.dataset.wired === "1") return;
   box.dataset.wired = "1";
-  const toggle = (e) => {
-    if (e) e.preventDefault();
-    const on = !box.classList.contains("checked");
+
+  const setChecked = (on) => {
     box.classList.toggle("checked", on);
     box.setAttribute("aria-pressed", on ? "true" : "false");
     if (btn) btn.disabled = !on;
     setWelcomeHumanStatus("", "");
   };
-  box.addEventListener("click", toggle);
-  if (label) label.addEventListener("click", toggle);
-  if (row) row.addEventListener("click", (e) => {
-    if (e.target === btn) return;
-    toggle(e);
-  });
-  if (btn) btn.addEventListener("click", (e) => {
-    e.stopPropagation();
-    runWelcomeHumanCheck();
-  });
+
+  const toggle = (e) => {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    setChecked(!box.classList.contains("checked"));
+  };
+
+  // One handler on the whole row. Avoids double toggle from box + row.
+  if (row) {
+    row.addEventListener("click", (e) => {
+      if (e.target === btn || (btn && btn.contains(e.target))) return;
+      toggle(e);
+    });
+  } else {
+    box.addEventListener("click", toggle);
+    if (label) label.addEventListener("click", toggle);
+  }
+
+  if (btn) {
+    btn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      runWelcomeHumanCheck();
+    });
+  }
 }
 
 function setWelcomeScreenVisible(visible) {
