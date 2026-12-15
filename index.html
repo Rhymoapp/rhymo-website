@@ -2494,8 +2494,8 @@ body.session-checking > :not(#sessionBoot):not(script) {
   justify-content: center;
   gap: 10px;
   margin: 0 auto 14px;
-  padding: 12px 16px;
-  border-radius: 14px;
+  padding: 10px 14px;
+  border-radius: 12px;
   border: 1px solid rgba(255,255,255,0.1);
   background: rgba(255,255,255,0.04);
   cursor: pointer;
@@ -2509,28 +2509,47 @@ body.session-checking > :not(#sessionBoot):not(script) {
   background: rgba(255,255,255,0.06);
 }
 .welcome-verify-box {
-  width: 18px;
-  height: 18px;
-  border-radius: 0;
+  width: 20px !important;
+  height: 20px !important;
+  min-width: 20px !important;
+  min-height: 20px !important;
+  max-width: 20px !important;
+  max-height: 20px !important;
+  aspect-ratio: 1 / 1;
+  border-radius: 0 !important;
   border: 2px solid rgba(167,139,250,0.55);
   background: rgba(0,0,0,0.25);
-  display: grid;
+  display: inline-grid;
   place-items: center;
-  flex-shrink: 0;
+  flex: 0 0 20px;
+  align-self: center;
   cursor: pointer;
-  padding: 0;
+  padding: 0 !important;
+  margin: 0;
   box-sizing: border-box;
+  line-height: 0;
+  overflow: hidden;
+  appearance: none;
+  -webkit-appearance: none;
+}
+button.welcome-verify-box {
+  width: 20px !important;
+  height: 20px !important;
 }
 .welcome-verify-box.checked {
   border-color: #a78bfa;
   background: rgba(139,92,246,0.28);
 }
 .welcome-verify-box .tick {
-  width: 11px;
-  height: 11px;
+  width: 12px;
+  height: 12px;
+  min-width: 12px;
+  min-height: 12px;
+  display: block;
   opacity: 0;
   transform: scale(0.6);
   transition: 0.18s ease;
+  pointer-events: none;
 }
 .welcome-verify-box.checked .tick {
   opacity: 1;
