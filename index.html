@@ -321,6 +321,43 @@ button:disabled {
   right: -2px;
   bottom: -2px;
 }
+
+/* Admin chat: fixed height log, scroll inside, page stays short */
+#page-admin-chat .admin-chat-panel {
+  display: flex;
+  flex-direction: column;
+  max-height: min(70vh, 640px);
+  overflow: hidden;
+  padding-bottom: 12px;
+}
+#page-admin-chat .admin-chat-log {
+  flex: 1 1 auto;
+  min-height: 220px;
+  max-height: none;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 6px 4px 10px;
+  scroll-behavior: smooth;
+}
+#page-admin-chat .admin-chat-compose {
+  flex: 0 0 auto;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255,255,255,0.08);
+}
+#page-admin-chat .admin-chat-log::-webkit-scrollbar {
+  width: 8px;
+}
+#page-admin-chat .admin-chat-log::-webkit-scrollbar-thumb {
+  background: rgba(167, 139, 250, 0.35);
+  border-radius: 8px;
+}
+
 .admin-pill {
   display: none !important;
   background: rgba(56, 189, 248, 0.16);
@@ -7753,14 +7790,16 @@ body.verify-mode #accountBtn {
   <h1>Admin chat</h1>
   <p class="sub">Private notes for the owner and website admins.</p>
   <div class="grid">
-    <article class="panel full">
-      <div id="adminChatLog" class="admin-chat-log" aria-live="polite" style="min-height:240px;max-height:420px;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:4px 2px;"></div>
-      <div class="actions" style="margin-top:12px;flex-wrap:wrap;">
-        <input id="adminChatInput" type="text" maxlength="1000" placeholder="Write a message…" style="flex:1;min-width:200px;" />
-        <button type="button" class="primary" id="adminChatSendBtn">Send</button>
-        <button type="button" class="btn" id="adminChatRefreshBtn">Refresh</button>
+    <article class="panel full admin-chat-panel">
+      <div id="adminChatLog" class="admin-chat-log" aria-live="polite"></div>
+      <div class="admin-chat-compose">
+        <div class="actions" style="flex-wrap:wrap;gap:8px;">
+          <input id="adminChatInput" type="text" maxlength="1000" placeholder="Write a message…" style="flex:1;min-width:200px;" />
+          <button type="button" class="primary" id="adminChatSendBtn">Send</button>
+          <button type="button" class="btn" id="adminChatRefreshBtn">Refresh</button>
+        </div>
+        <p id="adminChatMsg" class="muted" style="margin-top:8px;"></p>
       </div>
-      <p id="adminChatMsg" class="muted" style="margin-top:8px;"></p>
     </article>
   </div>
 </section>
@@ -10986,7 +11025,7 @@ async function loadAdminChat() {
         "</div>"
       );
     }).join("");
-    log.scrollTop = log.scrollHeight;
+    requestAnimationFrame(() => { log.scrollTop = log.scrollHeight; });
   } catch (e) {
     if (msg) msg.textContent = "Failed to load chat.";
   }
