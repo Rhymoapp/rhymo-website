@@ -10879,7 +10879,7 @@ async function loadSiteAdmins() {
   const msg = $("siteAdminMsg");
   if (!isOwner || !list) return;
   try {
-    const res = await fetch(api("/api/owner/admins"), { credentials: "include" });
+    const res = await request("/api/owner/admins");
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
       list.innerHTML = '<p class="muted">' + (data.error || "Could not load admins.") + "</p>";
@@ -10906,9 +10906,8 @@ async function loadSiteAdmins() {
         if (!id) return;
         btn.disabled = true;
         try {
-          const r = await fetch(api("/api/owner/admins/" + id), {
-            method: "DELETE",
-            credentials: "include"
+          const r = await request("/api/owner/admins/" + id, {
+            method: "DELETE"
           });
           const d = await r.json().catch(() => ({}));
           if (msg) msg.textContent = r.ok ? (d.message || "Admin access removed.") : (d.error || "Failed to revoke admin.");
@@ -10937,11 +10936,9 @@ function wireSiteAdminManager() {
     btn.disabled = true;
     if (msg) msg.textContent = "Working…";
     try {
-      const res = await fetch(api("/api/owner/admins"), {
+      const res = await request("/api/owner/admins", {
         method: "POST",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ userId })
+        body: { userId }
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -10964,7 +10961,7 @@ async function loadAdminChat() {
   const msg = $("adminChatMsg");
   if (!log || !(isOwner || isSiteAdmin)) return;
   try {
-    const res = await fetch(api("/api/admin/chat"), { credentials: "include" });
+    const res = await request("/api/admin/chat");
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
       log.innerHTML = '<p class="muted">' + (data.error || "Could not load chat.") + "</p>";
@@ -11008,11 +11005,9 @@ function wireAdminChat() {
       if (!body) return;
       send.disabled = true;
       try {
-        const res = await fetch(api("/api/admin/chat"), {
+        const res = await request("/api/admin/chat", {
           method: "POST",
-          credentials: "include",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ body })
+          body: { body }
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
@@ -11090,7 +11085,7 @@ async function checkOwner() {
   isSiteAdmin = false;
 
   try {
-    const response = await fetch(api("/api/admin/me"), { credentials: "include" });
+    const response = await request("/api/admin/me");
     if (response.ok) {
       const data = await response.json();
       if (hardOwner) {
