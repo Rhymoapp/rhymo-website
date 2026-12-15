@@ -8159,7 +8159,14 @@ function showPage(id, push = true) {
 
 
 function buildNav(container) {
-  if (!container) return;
+  // Rebuild both menus when called with no target (after owner/admin check)
+  if (!container) {
+    const side = $("sidebar");
+    const draw = $("drawer");
+    if (side) buildNav(side);
+    if (draw) buildNav(draw);
+    return;
+  }
   container.innerHTML = "";
   const groups = [
     { label: "Main", items: ["home", "features", "dashboard", "status"] },
@@ -11285,12 +11292,8 @@ async function loadSitePosts() {
     const path = canManageAnnouncements() ? "/api/admin/posts" : "/api/site-posts";
     const response = await request(path);
     if (response.status === 401 || response.status === 403) {
-      // Session may not be owner anymore - fall back to public list
-      if (isOwner) {
-        isOwner = false;
-        if ($("announceAdminPanel")) $("announceAdminPanel").style.display = "none";
-        if ($("changelogAdminPanel")) $("changelogAdminPanel").style.display = "none";
-          }
+      // Backend session may lack admin cookie. Do NOT strip hardcoded owner on the client.
+      // Fall back to public posts for reading only.
       const publicRes = await request("/api/site-posts");
       if (!publicRes.ok) throw new Error("Failed to load posts");
       const publicData = await publicRes.json();
