@@ -321,6 +321,13 @@ button:disabled {
   right: -2px;
   bottom: -2px;
 }
+.admin-pill {
+  display: none;
+  background: rgba(56, 189, 248, 0.16);
+  color: #7dd3fc;
+  border: 1px solid rgba(125, 211, 252, 0.35);
+}
+.admin-pill.show { display: inline-flex; }
 .owner-pill {
   display: none !important;
   background: color-mix(in srgb, #fbbf24 18%, rgba(0,0,0,0.25)) !important;
@@ -6904,6 +6911,7 @@ body.verify-mode #accountBtn {
           <div class="dash-pills">
             <span class="pill" id="authBadge">Checking login…</span>
             <span class="pill owner-pill" id="ownerStatusPill">Owner</span>
+            <span class="pill admin-pill" id="adminStatusPill">Admin</span>
           </div>
           <p id="accountMessage" class="muted dash-msg">Checking login…</p>
           <div class="actions dash-actions">
@@ -7643,6 +7651,7 @@ body.verify-mode #accountBtn {
           <div class="profile-name" id="settingsName">-</div>
           <div class="muted" id="settingsId"></div>
           <span class="pill owner-pill" id="settingsOwnerPill">Owner</span>
+          <span class="pill admin-pill" id="settingsAdminPill">Admin</span>
         </div>
       </div>
       <hr>
@@ -7689,10 +7698,22 @@ body.verify-mode #accountBtn {
   </article>
   </section>
 <section class="page" id="page-promo-codes">
-  <div class="eyebrow">Owner</div>
+  <div class="eyebrow">Website</div>
   <h1>Make Promo Codes</h1>
-  <p class="sub">Owner only. Create codes users redeem on their own accounts.</p>
+  <p class="sub">Website tools. Only you can open this section.</p>
   <div class="grid">
+
+    <article class="panel full" id="siteAdminsPanel">
+      <h2>Website admins</h2>
+      <p class="muted">Give admin by Discord user ID. They must have signed in on the website first. Admins can post announcements and use admin chat. They cannot post changelogs or use owner tools.</p>
+      <div class="actions" style="flex-wrap:wrap;gap:10px;margin-top:12px;">
+        <input id="siteAdminUserId" type="text" inputmode="numeric" placeholder="Discord user ID" style="min-width:220px;flex:1;" autocomplete="off" />
+        <button type="button" class="primary" id="siteAdminGrantBtn">Give website admin</button>
+      </div>
+      <p id="siteAdminMsg" class="muted" style="margin-top:10px;min-height:1.2em;"></p>
+      <div id="siteAdminsList" style="margin-top:14px;"></div>
+    </article>
+
     <article class="panel full">
       <h2>New code</h2>
       <div class="row" style="flex-wrap:wrap;gap:10px;align-items:flex-end;margin-top:12px;">
@@ -7714,6 +7735,24 @@ body.verify-mode #accountBtn {
         <button type="button" class="btn primary" id="promoCreateBtn">Create code</button>
       </div>
       <p class="muted" id="promoCreateStatus" style="margin-top:10px;min-height:1.2em;"></p>
+    </article>
+  </div>
+</section>
+
+
+<section class="page" id="page-admin-chat">
+  <div class="eyebrow">Staff</div>
+  <h1>Admin chat</h1>
+  <p class="sub">Private notes for the owner and website admins.</p>
+  <div class="grid">
+    <article class="panel full">
+      <div id="adminChatLog" class="admin-chat-log" aria-live="polite" style="min-height:240px;max-height:420px;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:4px 2px;"></div>
+      <div class="actions" style="margin-top:12px;flex-wrap:wrap;">
+        <input id="adminChatInput" type="text" maxlength="1000" placeholder="Write a message…" style="flex:1;min-width:200px;" />
+        <button type="button" class="primary" id="adminChatSendBtn">Send</button>
+        <button type="button" class="btn" id="adminChatRefreshBtn">Refresh</button>
+      </div>
+      <p id="adminChatMsg" class="muted" style="margin-top:8px;"></p>
     </article>
   </div>
 </section>
@@ -7995,6 +8034,7 @@ const api = path => API_BASE_URL + path;
 
 /* early owner flag, nav rebuilds after checkOwner */
 let isOwner = false;
+let isSiteAdmin = false;
 const pages = [
   ["home", "Home"],
   ["features", "Features"],
@@ -8012,6 +8052,7 @@ const pages = [
   ["language", "Language Settings"],
   ["settings", "Settings"],
   ["promo-codes", "Make Promo Codes"],
+  ["admin-chat", "Admin Chat"],
   ["terms", "Terms of Service"],
   ["privacy", "Privacy Policy"]
 ];
@@ -8040,11 +8081,16 @@ function showPage(id, push = true) {
   if (id === "promo-codes" && !isOwner) {
     id = "home";
   }
+  if (id === "admin-chat" && !(isOwner || isSiteAdmin)) {
+    id = "home";
+  }
 
   document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
   const page = $("page-" + id);
   if (page) {
     page.classList.add("active");
+  if (id === "admin-chat") { wireAdminChat(); loadAdminChat(); }
+  if (id === "promo-codes" && isOwner) { wireSiteAdminManager(); loadSiteAdmins(); }
   } else {
     const home = $("page-home");
     if (home) home.classList.add("active");
@@ -8133,9 +8179,11 @@ function buildNav(container) {
     { label: "Info", items: ["notifications", "help", "changelog", "discovery"] },
     { label: "Account", items: ["settings", "language", "terms", "privacy"] }
   ];
-  // Owner-only drawer section (never shown to other users)
+  // Website section: owner tools + staff admin chat
   if (typeof isOwner !== "undefined" && isOwner) {
-    groups.push({ label: "Owner", items: ["promo-codes"] });
+    groups.push({ label: "Website", items: ["promo-codes", "admin-chat"] });
+  } else if (typeof isSiteAdmin !== "undefined" && isSiteAdmin) {
+    groups.push({ label: "Website", items: ["admin-chat"] });
   }
 
   groups.forEach(group => {
@@ -8594,6 +8642,7 @@ function setUser(user) {
     resetServerDetails();
     serverMessage("Please log in with Discord before loading servers.");
     isOwner = false;
+    isSiteAdmin = false;
     if (typeof updateOwnerBadges === "function") loadCreatorAvatar();
   updateOwnerBadges();
     if ($("announceAdminPanel")) $("announceAdminPanel").style.display = "none";
@@ -8647,6 +8696,8 @@ function setUser(user) {
   if (typeof loadAccentForCurrentUser === "function") loadAccentForCurrentUser();
   if (typeof loadLegacyLayout === "function") loadLegacyLayout();
   checkOwner();
+  wireSiteAdminManager();
+  wireAdminChat();
   // Auto-load manageable servers after login
   if (typeof loadServers === "function") {
     loadServers();
@@ -10800,72 +10851,238 @@ $("configBtn")?.addEventListener("click", () => {
 // Hardcoded - badge and panels only for this Discord user ID
 const RHYMO_OWNER_USER_ID = "1481780053682688001";
 
+function canManageAnnouncements() {
+  return Boolean(isOwner || isSiteAdmin);
+}
+function canManageChangelogs() {
+  return Boolean(isOwner);
+}
+
+
+async function loadSiteAdmins() {
+  const list = $("siteAdminsList");
+  const msg = $("siteAdminMsg");
+  if (!isOwner || !list) return;
+  try {
+    const res = await fetch(api("/api/owner/admins"), { credentials: "include" });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      list.innerHTML = '<p class="muted">' + (data.error || "Could not load admins.") + "</p>";
+      return;
+    }
+    const admins = Array.isArray(data.admins) ? data.admins : [];
+    if (!admins.length) {
+      list.innerHTML = '<p class="muted">No website admins yet.</p>';
+      return;
+    }
+    list.innerHTML = admins.map((a) => {
+      const name = a.globalName || a.username || a.userId;
+      const safeId = String(a.userId || "").replace(/[^0-9]/g, "");
+      return (
+        '<div class="actions" style="justify-content:space-between;align-items:center;margin-top:8px;gap:8px;flex-wrap:wrap;">' +
+          "<div><strong>" + name + '</strong><div class="muted" style="font-size:12px;">' + safeId + "</div></div>" +
+          '<button type="button" class="btn" data-revoke-admin="' + safeId + '">Revoke</button>' +
+        "</div>"
+      );
+    }).join("");
+    list.querySelectorAll("[data-revoke-admin]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const id = btn.getAttribute("data-revoke-admin");
+        if (!id) return;
+        btn.disabled = true;
+        try {
+          const r = await fetch(api("/api/owner/admins/" + id), {
+            method: "DELETE",
+            credentials: "include"
+          });
+          const d = await r.json().catch(() => ({}));
+          if (msg) msg.textContent = r.ok ? (d.message || "Admin access removed.") : (d.error || "Failed to revoke admin.");
+          await loadSiteAdmins();
+        } catch (e) {
+          if (msg) msg.textContent = "Failed to revoke admin, " + (e.message || e);
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    });
+  } catch (e) {
+    list.innerHTML = '<p class="muted">Failed to load admins.</p>';
+  }
+}
+
+function wireSiteAdminManager() {
+  const btn = $("siteAdminGrantBtn");
+  const input = $("siteAdminUserId");
+  const msg = $("siteAdminMsg");
+  if (!btn || btn.dataset.wired === "1") return;
+  btn.dataset.wired = "1";
+  btn.addEventListener("click", async () => {
+    if (!isOwner) return;
+    const userId = String(input?.value || "").trim();
+    btn.disabled = true;
+    if (msg) msg.textContent = "Working…";
+    try {
+      const res = await fetch(api("/api/owner/admins"), {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        if (msg) msg.textContent = "Failed to give admin, " + (data.error || res.statusText || "unknown error");
+        return;
+      }
+      if (msg) msg.textContent = data.message || "Successfully gave website admin.";
+      if (input) input.value = "";
+      await loadSiteAdmins();
+    } catch (e) {
+      if (msg) msg.textContent = "Failed to give admin, " + (e.message || e);
+    } finally {
+      btn.disabled = false;
+    }
+  });
+}
+
+async function loadAdminChat() {
+  const log = $("adminChatLog");
+  const msg = $("adminChatMsg");
+  if (!log || !(isOwner || isSiteAdmin)) return;
+  try {
+    const res = await fetch(api("/api/admin/chat"), { credentials: "include" });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      log.innerHTML = '<p class="muted">' + (data.error || "Could not load chat.") + "</p>";
+      return;
+    }
+    const rows = Array.isArray(data.messages) ? data.messages : [];
+    if (!rows.length) {
+      log.innerHTML = '<p class="muted">No messages yet.</p>';
+      return;
+    }
+    log.innerHTML = rows.map((m) => {
+      const name = m.globalName || m.username || m.userId || "User";
+      const body = String(m.body || "").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      const when = m.createdAt ? new Date(m.createdAt).toLocaleString() : "";
+      return (
+        '<div style="padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.03);">' +
+          '<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px;">' +
+            "<strong>" + name + "</strong>" +
+            '<span class="muted" style="font-size:12px;">' + when + "</span>" +
+          "</div>" +
+          "<div>" + body + "</div>" +
+        "</div>"
+      );
+    }).join("");
+    log.scrollTop = log.scrollHeight;
+  } catch (e) {
+    if (msg) msg.textContent = "Failed to load chat.";
+  }
+}
+
+function wireAdminChat() {
+  const send = $("adminChatSendBtn");
+  const input = $("adminChatInput");
+  const refresh = $("adminChatRefreshBtn");
+  const msg = $("adminChatMsg");
+  if (send && send.dataset.wired !== "1") {
+    send.dataset.wired = "1";
+    send.addEventListener("click", async () => {
+      if (!(isOwner || isSiteAdmin)) return;
+      const body = String(input?.value || "").trim();
+      if (!body) return;
+      send.disabled = true;
+      try {
+        const res = await fetch(api("/api/admin/chat"), {
+          method: "POST",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ body })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          if (msg) msg.textContent = data.error || "Could not send.";
+          return;
+        }
+        if (input) input.value = "";
+        if (msg) msg.textContent = "";
+        await loadAdminChat();
+      } catch (e) {
+        if (msg) msg.textContent = "Failed to send.";
+      } finally {
+        send.disabled = false;
+      }
+    });
+  }
+  if (refresh && refresh.dataset.wired !== "1") {
+    refresh.dataset.wired = "1";
+    refresh.addEventListener("click", () => loadAdminChat());
+  }
+  if (input && input.dataset.wired !== "1") {
+    input.dataset.wired = "1";
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        send?.click();
+      }
+    });
+  }
+}
+
+
 function updateOwnerBadges() {
-  const uid = currentUser?.id != null ? String(currentUser.id) : "";
-  // Must match hardcoded ID AND server-confirmed owner flag
-  const show = Boolean(uid && uid === RHYMO_OWNER_USER_ID && isOwner === true);
+  const uid = currentUser?.id ? String(currentUser.id) : "";
+  const showOwner = Boolean(uid && uid === RHYMO_OWNER_USER_ID && isOwner === true);
+  const showAdmin = Boolean(uid && isSiteAdmin === true && !showOwner);
   ["headerOwnerBadge", "profileOwnerBadge", "settingsOwnerBadge"].forEach(id => {
     const el = $(id);
-    if (el) el.classList.toggle("show", show);
+    if (el) el.classList.toggle("show", showOwner);
   });
   ["ownerStatusPill", "settingsOwnerPill"].forEach(id => {
     const el = $(id);
-    if (el) el.classList.toggle("show", show);
+    if (el) el.classList.toggle("show", showOwner);
+  });
+  ["adminStatusPill", "settingsAdminPill"].forEach(id => {
+    const el = $(id);
+    if (el) el.classList.toggle("show", showAdmin);
   });
 }
 
 async function checkOwner() {
-  if (!currentUser) {
+  const uid = currentUser?.id ? String(currentUser.id) : "";
+  if (!uid) {
     isOwner = false;
+    isSiteAdmin = false;
     updateOwnerBadges();
     const announcePanel = $("announceAdminPanel");
     const changelogPanel = $("changelogAdminPanel");
     if (announcePanel) announcePanel.style.display = "none";
     if (changelogPanel) changelogPanel.style.display = "none";
-    return;
-  }
-  const uid = currentUser?.id != null ? String(currentUser.id) : "";
-  // Fast reject: never show owner UI if Discord ID is not the hardcoded owner
-  if (uid !== RHYMO_OWNER_USER_ID) {
-    isOwner = false;
-    updateOwnerBadges();
-    const announcePanel = $("announceAdminPanel");
-    const changelogPanel = $("changelogAdminPanel");
-    if (announcePanel) announcePanel.style.display = "none";
-    if (changelogPanel) changelogPanel.style.display = "none";
+    if (typeof buildNav === "function") buildNav();
     return;
   }
   try {
-    const response = await request("/api/admin/me");
-    if (!response.ok) { isOwner = false; }
-    else {
+    const response = await fetch(api("/api/admin/me"), { credentials: "include" });
+    if (!response.ok) {
+      isOwner = false;
+      isSiteAdmin = false;
+    } else {
       const data = await response.json();
-      // Both backend owner flag AND hardcoded ID
       isOwner = data.owner === true && uid === RHYMO_OWNER_USER_ID;
+      isSiteAdmin = data.siteAdmin === true && !isOwner;
     }
   } catch {
     isOwner = false;
-  }
-  const announcePanel = $("announceAdminPanel");
-  const changelogPanel = $("changelogAdminPanel");
-  if (announcePanel) announcePanel.style.display = isOwner ? "block" : "none";
-  if (changelogPanel) changelogPanel.style.display = isOwner ? "block" : "none";
-
-  // Rebuild drawer so Owner → Make Promo Codes only appears for you
-  try {
-    if (typeof buildNav === "function") {
-      if ($("sidebar")) { buildNav($("sidebar")); }
-      if ($("drawer")) { buildNav($("drawer")); }
-    }
-  } catch (e) {}
-  // If a non-owner somehow lands on promo-codes, send them home
-  if (!isOwner) {
-    const active = document.querySelector(".page.active");
-    if (active && active.id === "page-promo-codes") {
-      try { showPage("home", true); } catch (e) {}
-    }
+    isSiteAdmin = false;
   }
   updateOwnerBadges();
+  const announcePanel = $("announceAdminPanel");
+  const changelogPanel = $("changelogAdminPanel");
+  // Owner: announcements + changelogs. Site admin: announcements only.
+  if (announcePanel) announcePanel.style.display = (isOwner || isSiteAdmin) ? "block" : "none";
+  if (changelogPanel) changelogPanel.style.display = isOwner ? "block" : "none";
+  if (typeof buildNav === "function") buildNav();
+  if (isOwner && typeof loadSiteAdmins === "function") loadSiteAdmins();
 }
 
 function renderPostList(targetId, posts, emptyText) {
@@ -10886,7 +11103,7 @@ function renderPostList(targetId, posts, emptyText) {
 
     const title = document.createElement("strong");
     title.textContent = post.title || "Untitled";
-    if (isOwner && post.published === false) {
+    if (canManageAnnouncements() && post.published === false) {
       const badge = document.createElement("span");
       badge.className = "post-badge draft";
       badge.textContent = "Draft";
@@ -10908,7 +11125,7 @@ function renderPostList(targetId, posts, emptyText) {
     item.append(title, date, content);
 
     // Edit / Delete only for the Rhymo owner session
-    if (isOwner && post.id) {
+    if (((post.type === "changelog" && canManageChangelogs()) || (post.type !== "changelog" && canManageAnnouncements())) && post.id) {
       const actions = document.createElement("div");
       actions.className = "post-card-actions";
 
@@ -10931,7 +11148,7 @@ function renderPostList(targetId, posts, emptyText) {
 }
 
 function openPostEditor(card, post) {
-  if (!isOwner || !card || !post?.id) return;
+  if (!(post?.type === "changelog" ? canManageChangelogs() : canManageAnnouncements()) || !card || !post?.id) return;
 
   // Close any other open editors
   document.querySelectorAll(".post-card.editing").forEach(el => {
@@ -11031,7 +11248,7 @@ function openPostEditor(card, post) {
 }
 
 async function handleDeletePost(post) {
-  if (!isOwner || !post?.id) return;
+  if (!(post?.type === "changelog" ? canManageChangelogs() : canManageAnnouncements()) || !post?.id) return;
   const label = post.title ? `"${post.title}"` : "this post";
   const ok = window.confirm(
     `Delete ${label}?\n\nThis cannot be undone.`
@@ -11050,7 +11267,7 @@ async function handleDeletePost(post) {
 async function loadSitePosts() {
   try {
     // Owner sees drafts too; everyone else only published posts
-    const path = isOwner ? "/api/admin/posts" : "/api/site-posts";
+    const path = canManageAnnouncements() ? "/api/admin/posts" : "/api/site-posts";
     const response = await request(path);
     if (response.status === 401 || response.status === 403) {
       // Session may not be owner anymore - fall back to public list
@@ -11075,7 +11292,7 @@ async function loadSitePosts() {
     renderPostList(
       "notificationList",
       announcements,
-      isOwner ? "No announcements yet. Publish one above." : "No announcements have been published."
+      canManageAnnouncements() ? "No announcements yet. Publish one above." : "No announcements have been published."
     );
     renderPostList(
       "changelogList",
@@ -11119,7 +11336,11 @@ async function deleteSitePost(id) {
 }
 
 async function handleCreatePost(type, titleId, contentId, msgId, published) {
-  if (!isOwner) return;
+  if (type === "changelog") {
+    if (!canManageChangelogs()) return;
+  } else if (!canManageAnnouncements()) {
+    return;
+  }
   const titleEl = $(titleId);
   const contentEl = $(contentId);
   const msgEl = $(msgId);
@@ -11979,12 +12200,22 @@ loadCreatorAvatar();
 
 refreshAccount().then(() => checkOwner()).catch(() => setUser(null));
 // safety: never leave the session boot screen up if something hangs
+function clearSessionBoot() {
+  try {
+    document.body.classList.remove("session-checking");
+    const b = document.getElementById("sessionBoot");
+    if (b) { b.hidden = true; b.style.display = "none"; }
+  } catch (e) {}
+}
 setTimeout(() => {
   if (document.body.classList.contains("session-checking")) {
     console.warn("Rhymo session boot timeout, continuing");
-    try { setUser(currentUser || null); } catch (e) { document.body.classList.remove("session-checking"); const b=document.getElementById("sessionBoot"); if (b) b.hidden = true; }
+    try { setUser(currentUser || null); } catch (e) { clearSessionBoot(); }
+    clearSessionBoot();
   }
-}, 8000);
+}, 2500);
+// Absolute fallback if script errors elsewhere
+setTimeout(clearSessionBoot, 6000);
 
 // request() above already attaches X-User-ID + X-Rhymo-Session from localStorage
 
