@@ -924,6 +924,29 @@ textarea {
   border: 1px solid rgba(248, 113, 113, 0.5);
   color: #fca5a5;
 }
+.notice.warn {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  border-color: rgba(234, 179, 8, 0.5);
+  background: rgba(234, 179, 8, 0.12);
+  color: #f5e6a8;
+}
+.notice.warn .notice-icon {
+  background: rgba(234, 179, 8, 0.22);
+  border: 1px solid rgba(234, 179, 8, 0.5);
+  color: #facc15;
+}
+#toast.warn {
+  border-color: rgba(234, 179, 8, 0.55);
+  background: rgba(45, 35, 8, 0.94);
+  color: #fde68a;
+}
+#toast.warn .toast-icon {
+  background: rgba(234, 179, 8, 0.22);
+  border: 1px solid rgba(234, 179, 8, 0.5);
+  color: #facc15;
+}
 
 .empty {
   padding: 22px;
@@ -8422,10 +8445,12 @@ const pages = [
 const fallbackAvatar = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128' viewBox='0 0 128 128'%3E%3Crect fill='%2327272a' width='128' height='128' rx='28'/%3E%3Ccircle cx='64' cy='48' r='22' fill='%2352525b'/%3E%3Cellipse cx='64' cy='98' rx='36' ry='28' fill='%2352525b'/%3E%3C/svg%3E";
 
 function feedbackType(message, type) {
-  if (type === "success" || type === "error" || type === "neutral") return type;
+  if (type === "success" || type === "error" || type === "warn" || type === "neutral") return type;
   const m = String(message || "").toLowerCase();
-  if (/\b(success|successfully|signed in|loaded|deleted|copied|cleared|saved|sent|redeemed|updated|created)\b/.test(m)) return "success";
-  if (/\b(fail|failed|error|could not|invalid|denied|unable|missing|not found|please log in|sign in|too large|not supported|try again)\b/.test(m)) return "error";
+  if (/\b(success|successfully|signed in|loaded|deleted|copied|cleared|saved|sent|redeemed|updated|created|posted)\b/.test(m)) return "success";
+  // Requirement / action needed notes (yellow)
+  if (/\b(must|need to|requires?|choose a server|select a|sign in with discord first|please log in|log in with discord|not signed in|enter a valid|preview first|manage server|manage messages|permission)\b/.test(m)) return "warn";
+  if (/\b(fail|failed|error|could not|invalid|denied|unable|missing|not found|too large|not supported|try again|expired)\b/.test(m)) return "error";
   return "neutral";
 }
 
@@ -8437,19 +8462,19 @@ function toast(message, type) {
     document.body.appendChild(el);
   }
   const kind = feedbackType(message, type);
-  el.classList.remove("hidden", "success", "error");
-  if (kind === "success" || kind === "error") el.classList.add(kind);
+  el.classList.remove("hidden", "success", "error", "warn");
+  if (kind === "success" || kind === "error" || kind === "warn") el.classList.add(kind);
   if (kind === "success") {
     el.innerHTML = '<div class="toast-row"><span class="toast-icon" aria-hidden="true">✓</span><span class="toast-body"></span></div>';
     el.querySelector(".toast-body").textContent = message;
-  } else if (kind === "error") {
+  } else if (kind === "error" || kind === "warn") {
     el.innerHTML = '<div class="toast-row"><span class="toast-icon" aria-hidden="true">!</span><span class="toast-body"></span></div>';
     el.querySelector(".toast-body").textContent = message;
   } else {
     el.textContent = message;
   }
   clearTimeout(el._timer);
-  el._timer = setTimeout(() => el.classList.add("hidden"), 3200);
+  el._timer = setTimeout(() => el.classList.add("hidden"), 3600);
 }
 
 function showPage(id, push = true) {
@@ -9027,7 +9052,7 @@ function setUser(user) {
     if ($("serverSelect")) $("serverSelect").value = "";
     renderManagedServerList("Sign in with Discord to load servers you manage.");
     resetServerDetails();
-    serverMessage("Please log in with Discord before loading servers.");
+    serverMessage("Please log in with Discord before loading servers.", "warn");
     isOwner = false;
     isSiteAdmin = false;
     if (typeof updateOwnerBadges === "function") loadCreatorAvatar();
@@ -10541,13 +10566,18 @@ function startServerDetailsPolling() {
 
 function setStatusPanel(el, message, type) {
   if (!el) return;
+  if (!message) {
+    el.textContent = "";
+    el.classList.remove("success", "error", "warn");
+    return;
+  }
   const kind = feedbackType(message, type);
-  el.classList.remove("success", "error");
-  if (kind === "success" || kind === "error") el.classList.add(kind);
+  el.classList.remove("success", "error", "warn");
+  if (kind === "success" || kind === "error" || kind === "warn") el.classList.add(kind);
   if (kind === "success") {
     el.innerHTML = '<span class="notice-icon" aria-hidden="true">✓</span><span class="notice-body"></span>';
     el.querySelector(".notice-body").textContent = message;
-  } else if (kind === "error") {
+  } else if (kind === "error" || kind === "warn") {
     el.innerHTML = '<span class="notice-icon" aria-hidden="true">!</span><span class="notice-body"></span>';
     el.querySelector(".notice-body").textContent = message;
   } else {
@@ -10706,7 +10736,7 @@ async function loadServers(options = {}) {
   const silent = options.silent === true;
   if (!currentUser) {
     stopServerListPolling();
-    serverMessage("Please log in with Discord before loading servers.");
+    serverMessage("Please log in with Discord before loading servers.", "warn");
     return;
   }
   if (serverListRequestActive) return;
@@ -10747,7 +10777,7 @@ async function loadServers(options = {}) {
       select.value = "";
       renderManagedServerList("No servers with the required management permissions were found.");
       resetServerDetails();
-      serverMessage("No servers with the required management permissions were found.");
+      serverMessage("No servers with the required management permissions were found.", "warn");
       return;
     }
 
@@ -10945,7 +10975,7 @@ async function loadServerDetails(options = {}) {
   if (!guildId) {
     selectedGuildId = "";
     resetServerDetails();
-    serverMessage("Choose a server first.");
+    serverMessage("Choose a server first.", "warn");
     return;
   }
   if (serverDetailsRequestsInFlight.has(guildId)) return;
@@ -11094,11 +11124,11 @@ async function runServerModeration(action) {
   const reason = ($("modReason")?.value || "").trim();
   const durationMinutes = Number($("modTimeoutMinutes")?.value) || 10;
   if (!guildId) {
-    toast("Choose a server first.");
+    toast("Choose a server first.", "warn");
     return;
   }
   if (!/^\d{5,22}$/.test(userId)) {
-    toast("Enter a valid Discord user ID.");
+    toast("Enter a valid Discord user ID.", "warn");
     $("modUserId")?.focus();
     return;
   }
@@ -11179,11 +11209,11 @@ $("loadCommandLogsBtn")?.addEventListener("click", () => loadCommandLogs({ silen
 async function clearServerLogs() {
   const guildId = $("serverSelect")?.value || selectedGuildId;
   if (!guildId) {
-    toast("Choose a server first.");
+    toast("Choose a server first.", "warn");
     return;
   }
   if (!currentUser) {
-    toast("Sign in with Discord first.");
+    toast("Sign in with Discord first.", "warn");
     return;
   }
   const ok = window.confirm(
@@ -11244,7 +11274,7 @@ $("copyServerIdBtn")?.addEventListener("click", async () => {
   }
 });
 $("configBtn")?.addEventListener("click", () => {
-  if (!selectedGuildId) { toast("Select a server first."); return; }
+  if (!selectedGuildId) { toast("Select a server first.", "warn"); return; }
   loadServerDetails();
 });
 
@@ -12984,7 +13014,8 @@ $("embedSendBtn")?.addEventListener("click", async () => {
   const channelId = $("embedChannelSelect")?.value;
   const msg = $("embedBuilderMsg");
   if (!guildId || !channelId) {
-    if (msg) msg.textContent = "Select a server and channel first.";
+    if (msg) setStatusPanel(msg, "Select a server and channel first. You need Manage Server on that server to post.", "warn");
+    toast("Select a server and channel first. You need Manage Server on that server to post.", "warn");
     return;
   }
   const payload = {
@@ -13000,12 +13031,13 @@ $("embedSendBtn")?.addEventListener("click", async () => {
     color: ($("embedColor")?.value || "#8b7cff")
   };
   if (!payload.title && !payload.description && !payload.imageUrl && !payload.imageData && !payload.footer && !payload.author && !payload.thumbnailData) {
-    if (msg) msg.textContent = "Add at least a title, description, image, footer, or author.";
+    if (msg) setStatusPanel(msg, "Add at least a title, description, image, footer, or author first.", "warn");
+    toast("Add at least a title, description, image, footer, or author first.", "warn");
     return;
   }
   const btn = $("embedSendBtn");
   if (btn) { btn.disabled = true; btn.textContent = "Sending…"; }
-  if (msg) msg.textContent = "Sending embed…";
+  if (msg) setStatusPanel(msg, "Sending embed…", "neutral");
   try {
     const response = await request(
       "/api/servers/" + encodeURIComponent(guildId) + "/channels/" + encodeURIComponent(channelId) + "/embed",
@@ -13013,12 +13045,12 @@ $("embedSendBtn")?.addEventListener("click", async () => {
     );
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || "Send failed.");
-    if (msg) msg.textContent = "Sent to #" + (data.channelName || "channel") + ".";
-    toast("Embed sent.");
+    if (msg) setStatusPanel(msg, "Sent to #" + (data.channelName || "channel") + ".", "success");
+    toast("Embed sent.", "success");
   } catch (error) {
     console.error("embed send:", error);
-    if (msg) msg.textContent = error.message || "Could not send embed.";
-    toast(error.message || "Could not send embed.");
+    if (msg) setStatusPanel(msg, error.message || "Could not send embed.", "error");
+    toast(error.message || "Could not send embed.", "error");
   } finally {
     if (btn) { btn.disabled = false; btn.textContent = "Send embed"; }
     updateEmbedPreview();
@@ -13489,7 +13521,8 @@ $("ibSendBtn")?.addEventListener("click", async () => {
   const channelId = $("ibChannelSelect")?.value;
   const msg = $("ibMsg");
   if (!guildId || !channelId) {
-    if (msg) msg.textContent = "Select a server and channel.";
+    if (msg) setStatusPanel(msg, "Select a server and channel first. You need Manage Messages to post interactions.", "warn");
+    toast("Select a server and channel first. You need Manage Messages to post interactions.", "warn");
     return;
   }
   const pages = window.__ib.pages.map(p => ({
@@ -13501,11 +13534,12 @@ $("ibSendBtn")?.addEventListener("click", async () => {
     components: p.components
   }));
   if (!pages.some(p => p.title || p.description || (p.components && p.components.length))) {
-    if (msg) msg.textContent = "Add content or components first.";
+    if (msg) setStatusPanel(msg, "Add a title, description, or at least one component first.", "warn");
+    toast("Add a title, description, or at least one component first.", "warn");
     return;
   }
   if ($("ibSendBtn")) { $("ibSendBtn").disabled = true; $("ibSendBtn").textContent = "Posting…"; }
-  if (msg) msg.textContent = "Posting interaction message…";
+  if (msg) setStatusPanel(msg, "Posting interaction message…", "neutral");
   try {
     const response = await request(
       "/api/servers/" + encodeURIComponent(guildId) + "/channels/" + encodeURIComponent(channelId) + "/interaction-message",
@@ -13513,11 +13547,11 @@ $("ibSendBtn")?.addEventListener("click", async () => {
     );
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || "Post failed.");
-    if (msg) msg.textContent = "Posted to #" + (data.channelName || "channel") + ".";
-    toast("Interaction message posted.");
+    if (msg) setStatusPanel(msg, "Posted to #" + (data.channelName || "channel") + ".", "success");
+    toast("Interaction message posted.", "success");
   } catch (e) {
-    if (msg) msg.textContent = e.message || "Could not post.";
-    toast(e.message || "Could not post.");
+    if (msg) setStatusPanel(msg, e.message || "Could not post.", "error");
+    toast(e.message || "Could not post.", "error");
   } finally {
     if ($("ibSendBtn")) { $("ibSendBtn").disabled = false; $("ibSendBtn").textContent = "Post to channel"; }
     ibUpdateSendEnabled();
@@ -13579,12 +13613,15 @@ function antinukeMessage(text, isError) {
   const el = $("antinukeMessage");
   if (!el) return;
   if (!text) {
-    el.textContent = "";
-    el.classList.remove("success", "error");
+    setStatusPanel(el, "", "neutral");
+    return;
+  }
+  if (isError === "warn" || isError === "success" || isError === "error" || isError === "neutral") {
+    setStatusPanel(el, text, isError);
     return;
   }
   const type = isError ? "error" : feedbackType(text);
-  setStatusPanel(el, text, type === "neutral" && !isError ? "neutral" : type);
+  setStatusPanel(el, text, type);
 }
 
 function renderLayoutSection(title, items, nameKey) {
@@ -13616,7 +13653,7 @@ async function loadAntinukeLayout(guildId) {
     const response = await request(`/api/servers/${encodeURIComponent(guildId)}/layout`);
     const data = await response.json().catch(() => ({}));
     if (response.status === 401) {
-      antinukeMessage("Sign in with Discord to view layouts.", true);
+      antinukeMessage("Sign in with Discord to view layouts.", "warn");
       if (panel) panel.hidden = true;
       return;
     }
@@ -13664,7 +13701,7 @@ async function loadAntinukeLayout(guildId) {
 async function ensureAntinukeServers(force = false) {
   if (!currentUser) {
     renderAntinukeServerList("Sign in with Discord to load servers you manage.");
-    antinukeMessage("Sign in with Discord first.", true);
+    antinukeMessage("Sign in with Discord first.", "warn");
     return;
   }
 
