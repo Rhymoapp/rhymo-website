@@ -7267,7 +7267,13 @@ body.verify-mode #accountBtn {
   <div class="eyebrow">Administration</div>
   <h1>Server Management</h1>
   <p class="sub">Choose a server to check Rhymo status and review its recent activity.</p>
-
+  <div class="cmd-notice" role="note">
+    <span class="cmd-notice-icon" aria-hidden="true">!</span>
+    <div class="cmd-notice-text">
+      <strong>Permissions</strong>
+      Only servers you own or can manage show up here. Live logs and admin actions need the right Discord permissions in that server.
+    </div>
+  </div>
   <div class="grid">
     <article class="panel full server-picker-card" id="servers-pick">
       <div class="panel-head">
@@ -7425,6 +7431,13 @@ body.verify-mode #accountBtn {
   <div class="eyebrow">Tools</div>
   <h1>Embed Builder</h1>
   <p class="sub">Build a Discord embed and send it with Rhymo. Requires Discord login and <strong>Manage Server</strong> on that server. Rhymo must be in the server.</p>
+  <div class="cmd-notice" role="note">
+    <span class="cmd-notice-icon" aria-hidden="true">!</span>
+    <div class="cmd-notice-text">
+      <strong>Before you send</strong>
+      Preview the embed first. Once it posts, it is a real message in that channel. Double check the server and channel.
+    </div>
+  </div>
   <div class="grid">
     <article class="panel full">
       <h2 style="margin-top:0;">Server</h2>
@@ -7537,6 +7550,13 @@ body.verify-mode #accountBtn {
   <div class="eyebrow">Tools</div>
   <h1>Interaction Builder</h1>
   <p class="sub">Build embeds with buttons and dropdowns. Requires <strong>Manage Messages</strong> (or Manage Server / Admin). Preview is interactive. Try your buttons before you post.</p>
+  <div class="cmd-notice" role="note">
+    <span class="cmd-notice-icon" aria-hidden="true">!</span>
+    <div class="cmd-notice-text">
+      <strong>Interactive components stay live</strong>
+      Buttons and menus work for real users after you post. Test the preview first. You need Manage Messages or higher.
+    </div>
+  </div>
   <div class="grid">
     <article class="panel full">
       <h2 style="margin-top:0;">Post target</h2>
@@ -7612,7 +7632,13 @@ body.verify-mode #accountBtn {
   <div class="eyebrow">Servers</div>
   <h1>Anti-Nuke Management</h1>
   <p class="sub">View the saved server layout used for nuke recovery. Read-only. Only <code>!save layout</code> in Discord updates this (server owner).</p>
-
+  <div class="cmd-notice" role="note">
+    <span class="cmd-notice-icon" aria-hidden="true">!</span>
+    <div class="cmd-notice-text">
+      <strong>Read only here</strong>
+      This page shows the current saved layout. It does not restore anything by itself. Saving a new layout in Discord overwrites the old one.
+    </div>
+  </div>
   <div class="grid">
     <article class="panel full">
       <div class="panel-head">
@@ -7830,6 +7856,13 @@ body.verify-mode #accountBtn {
   <div class="eyebrow">Discover</div>
   <h1>Server discovery</h1>
   <p class="sub">Servers bumped with <strong>/bump server</strong> show up here. Newest first.</p>
+  <div class="cmd-notice" role="note">
+    <span class="cmd-notice-icon" aria-hidden="true">!</span>
+    <div class="cmd-notice-text">
+      <strong>Public servers</strong>
+      These are real community servers using Rhymo. Join links can expire. If one fails, refresh and try again.
+    </div>
+  </div>
 
   <div class="panel discovery-shell">
     <div class="discovery-toolbar">
@@ -7946,6 +7979,13 @@ body.verify-mode #accountBtn {
   <div class="eyebrow">Website</div>
   <h1>Make Promo Codes</h1>
   <p class="sub">Website tools. Only you can open this section.</p>
+  <div class="cmd-notice" role="note">
+    <span class="cmd-notice-icon" aria-hidden="true">!</span>
+    <div class="cmd-notice-text">
+      <strong>Owner only</strong>
+      Codes you create can be redeemed by any signed in user. Keep codes private until you mean to share them.
+    </div>
+  </div>
   <div class="grid">
 
     <article class="panel full" id="siteAdminsPanel">
