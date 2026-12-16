@@ -849,6 +849,81 @@ textarea {
   font-size: 14px;
   line-height: 1.55;
 }
+.notice.success,
+.notice.error {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: #e8e6f0;
+}
+.notice.success {
+  border-color: rgba(52, 211, 153, 0.45);
+  background: rgba(16, 185, 129, 0.14);
+}
+.notice.error {
+  border-color: rgba(248, 113, 113, 0.5);
+  background: rgba(239, 68, 68, 0.14);
+}
+.notice-icon {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+}
+.notice.success .notice-icon {
+  background: rgba(52, 211, 153, 0.22);
+  border: 1px solid rgba(52, 211, 153, 0.45);
+  color: #6ee7b7;
+}
+.notice.error .notice-icon {
+  background: rgba(248, 113, 113, 0.2);
+  border: 1px solid rgba(248, 113, 113, 0.5);
+  color: #fca5a5;
+}
+.notice-body { min-width: 0; flex: 1; }
+
+#toast.success {
+  border-color: rgba(52, 211, 153, 0.5);
+  background: rgba(6, 40, 30, 0.92);
+  color: #d1fae5;
+}
+#toast.error {
+  border-color: rgba(248, 113, 113, 0.55);
+  background: rgba(50, 12, 16, 0.94);
+  color: #fecaca;
+}
+#toast .toast-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+#toast .toast-icon {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 800;
+}
+#toast.success .toast-icon {
+  background: rgba(52, 211, 153, 0.22);
+  border: 1px solid rgba(52, 211, 153, 0.45);
+  color: #6ee7b7;
+}
+#toast.error .toast-icon {
+  background: rgba(248, 113, 113, 0.2);
+  border: 1px solid rgba(248, 113, 113, 0.5);
+  color: #fca5a5;
+}
 
 .empty {
   padding: 22px;
@@ -7361,7 +7436,7 @@ body.verify-mode #accountBtn {
         <button type="button" id="modBanBtn" disabled>Ban</button>
         <button type="button" id="modUnbanBtn" disabled>Unban</button>
       </div>
-      <p class="muted" id="moderationMessage" style="margin:10px 0 0;font-size:13px;" role="status"></p>
+      <p class="notice" id="moderationMessage" style="margin:10px 0 0;font-size:13px;" role="status"></p>
     </article>
 
     <article class="panel full" id="servers-commands">
@@ -7971,7 +8046,7 @@ body.verify-mode #accountBtn {
       <input id="promoCodeInput" type="text" maxlength="64" placeholder="Enter promo code here…" autocomplete="off" style="flex:1;min-width:160px;padding:10px 12px;border-radius:10px;border:1px solid rgba(167,139,250,0.25);background:rgba(0,0,0,0.25);color:inherit;" />
       <button type="button" class="btn primary" id="promoRedeemBtn">Redeem</button>
     </div>
-    <p class="muted" id="promoRedeemStatus" style="margin-top:10px;min-height:1.2em;"></p>
+    <p class="notice" id="promoRedeemStatus" style="margin-top:10px;min-height:1.2em;"></p>
     <p class="muted" id="promoPremiumStatus" style="margin-top:6px;"></p>
   </article>
   </section>
@@ -8346,15 +8421,33 @@ const pages = [
 
 const fallbackAvatar = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128' viewBox='0 0 128 128'%3E%3Crect fill='%2327272a' width='128' height='128' rx='28'/%3E%3Ccircle cx='64' cy='48' r='22' fill='%2352525b'/%3E%3Cellipse cx='64' cy='98' rx='36' ry='28' fill='%2352525b'/%3E%3C/svg%3E";
 
-function toast(message) {
+function feedbackType(message, type) {
+  if (type === "success" || type === "error" || type === "neutral") return type;
+  const m = String(message || "").toLowerCase();
+  if (/\b(success|successfully|signed in|loaded|deleted|copied|cleared|saved|sent|redeemed|updated|created)\b/.test(m)) return "success";
+  if (/\b(fail|failed|error|could not|invalid|denied|unable|missing|not found|please log in|sign in|too large|not supported|try again)\b/.test(m)) return "error";
+  return "neutral";
+}
+
+function toast(message, type) {
   let el = $("toast");
   if (!el) {
     el = document.createElement("div");
     el.id = "toast";
     document.body.appendChild(el);
   }
-  el.textContent = message;
-  el.classList.remove("hidden");
+  const kind = feedbackType(message, type);
+  el.classList.remove("hidden", "success", "error");
+  if (kind === "success" || kind === "error") el.classList.add(kind);
+  if (kind === "success") {
+    el.innerHTML = '<div class="toast-row"><span class="toast-icon" aria-hidden="true">✓</span><span class="toast-body"></span></div>';
+    el.querySelector(".toast-body").textContent = message;
+  } else if (kind === "error") {
+    el.innerHTML = '<div class="toast-row"><span class="toast-icon" aria-hidden="true">!</span><span class="toast-body"></span></div>';
+    el.querySelector(".toast-body").textContent = message;
+  } else {
+    el.textContent = message;
+  }
   clearTimeout(el._timer);
   el._timer = setTimeout(() => el.classList.add("hidden"), 3200);
 }
@@ -10446,8 +10539,24 @@ function startServerDetailsPolling() {
   }, SERVER_DETAILS_REFRESH_MS);
 }
 
-function serverMessage(message) {
-  $("serverMessage").textContent = message;
+function setStatusPanel(el, message, type) {
+  if (!el) return;
+  const kind = feedbackType(message, type);
+  el.classList.remove("success", "error");
+  if (kind === "success" || kind === "error") el.classList.add(kind);
+  if (kind === "success") {
+    el.innerHTML = '<span class="notice-icon" aria-hidden="true">✓</span><span class="notice-body"></span>';
+    el.querySelector(".notice-body").textContent = message;
+  } else if (kind === "error") {
+    el.innerHTML = '<span class="notice-icon" aria-hidden="true">!</span><span class="notice-body"></span>';
+    el.querySelector(".notice-body").textContent = message;
+  } else {
+    el.textContent = message;
+  }
+}
+
+function serverMessage(message, type) {
+  setStatusPanel($("serverMessage"), message, type);
 }
 
 function renderManagedServerList(emptyMessage) {
@@ -10590,7 +10699,7 @@ function resetServerDetails() {
   }
   setCommandLogsLiveState("Idle");
   setModerationEnabled(false);
-  if ($("moderationMessage")) $("moderationMessage").textContent = "";
+  if ($("moderationMessage")) setStatusPanel($("moderationMessage"), "", "neutral");
 }
 
 async function loadServers(options = {}) {
@@ -11008,7 +11117,7 @@ async function runServerModeration(action) {
     .filter(Boolean);
   buttons.forEach(btn => { btn.disabled = true; });
   if ($("moderationStatusPill")) $("moderationStatusPill").textContent = "Working…";
-  if ($("moderationMessage")) $("moderationMessage").textContent = "Sending action to Discord…";
+  if ($("moderationMessage")) setStatusPanel($("moderationMessage"), "Sending action to Discord…", "neutral");
 
   try {
     const response = await request(
@@ -11033,12 +11142,12 @@ async function runServerModeration(action) {
           : action === "ban"
             ? `Banned ${userId}.`
             : `Unbanned ${userId}.`;
-    if ($("moderationMessage")) $("moderationMessage").textContent = msg;
+    if ($("moderationMessage")) setStatusPanel($("moderationMessage"), msg);
     if ($("moderationStatusPill")) $("moderationStatusPill").textContent = "Done";
     toast(msg);
   } catch (error) {
     console.error("Moderation failed:", error);
-    if ($("moderationMessage")) $("moderationMessage").textContent = error.message || "Action failed.";
+    if ($("moderationMessage")) setStatusPanel($("moderationMessage"), error.message || "Action failed.", "error");
     if ($("moderationStatusPill")) $("moderationStatusPill").textContent = "Error";
     toast(error.message || "Moderation action failed.");
   } finally {
@@ -13469,8 +13578,13 @@ function antinukeEscapeHtml(str) {
 function antinukeMessage(text, isError) {
   const el = $("antinukeMessage");
   if (!el) return;
-  el.textContent = text || "";
-  el.classList.toggle("error", !!isError);
+  if (!text) {
+    el.textContent = "";
+    el.classList.remove("success", "error");
+    return;
+  }
+  const type = isError ? "error" : feedbackType(text);
+  setStatusPanel(el, text, type === "neutral" && !isError ? "neutral" : type);
 }
 
 function renderLayoutSection(title, items, nameKey) {
@@ -13669,15 +13783,15 @@ async function redeemPromoCode() {
   const btn = document.getElementById("promoRedeemBtn");
   if (!input || !status) return;
   if (!currentUser || !currentUser.id) {
-    status.textContent = "Sign in with Discord first.";
+    setStatusPanel(status, "Sign in with Discord first.", "error");
     return;
   }
   const code = String(input.value || "").trim();
   if (!code) {
-    status.textContent = "Enter a code.";
+    setStatusPanel(status, "Enter a code.", "error");
     return;
   }
-  status.textContent = "Checking code…";
+  setStatusPanel(status, "Checking code…", "neutral");
   if (btn) btn.disabled = true;
   try {
     const response = await request("/api/premium/redeem", {
@@ -13686,24 +13800,16 @@ async function redeemPromoCode() {
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
-      status.textContent =
-        data.error ||
-        (response.status === 401 || response.status === 403
-          ? "Session expired. Sign in with Discord again."
-          : response.status === 404
-            ? "Promo service not found. The backend may need a redeploy."
-            : "Redeem failed (" + response.status + ").");
+      setStatusPanel(status, data.error || (response.status === 401 || response.status === 403 ? "Session expired. Sign in with Discord again." : response.status === 404 ? "Promo service not found. The backend may need a redeploy." : "Redeem failed (" + response.status + ")."), "error");
       return;
     }
     const when = data.expiresAt ? new Date(data.expiresAt).toLocaleString() : "";
-    status.textContent = (data.message || "Redeemed!") + (when ? " Expires " + when + "." : "");
+    setStatusPanel(status, (data.message || "Redeemed!") + (when ? " Expires " + when + "." : ""), "success");
     input.value = "";
     refreshPremiumStatus();
   } catch (e) {
     const raw = String(e && e.message ? e.message : e || "");
-    status.textContent = /failed to fetch|networkerror|load failed/i.test(raw)
-      ? "Could not reach the Rhymo backend. Try again or re-sign in."
-      : (raw || "Redeem failed.");
+    setStatusPanel(status, /failed to fetch|networkerror|load failed/i.test(raw) ? "Could not reach the Rhymo backend. Try again or re-sign in." : (raw || "Redeem failed."), "error");
   } finally {
     if (btn) btn.disabled = false;
   }
