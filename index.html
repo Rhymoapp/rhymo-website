@@ -6911,6 +6911,17 @@ body.verify-mode #accountBtn {
 
 
 /* Command catalog notice */
+
+.cmd-notice-text a {
+  display: inline-block;
+  margin-top: 8px;
+  color: #fde68a;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.cmd-notice-text a:hover { color: #fff3b0; }
+
 .cmd-notice {
   display: flex;
   align-items: flex-start;
@@ -7716,6 +7727,7 @@ body.verify-mode #accountBtn {
     <div class="cmd-notice-text">
       <strong>Heads up</strong>
       Due to Discord switching over to slash commands (/), a big majority of the commands will be slash. There will also still be text commands.
+      <a href="https://rhymoapp.github.io/rhymo-docs/#slash-commands" target="_blank" rel="noopener noreferrer">Why slash commands?</a>
     </div>
   </div>
   <div class="grid">
