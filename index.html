@@ -8142,6 +8142,85 @@ body.verify-mode #accountBtn {
   </div>
 </section>
 
+<section class="page" id="page-guidelines">
+  <div class="eyebrow">Rules</div>
+  <h1>Guidelines</h1>
+  <p class="sub">Simple rules for using Rhymo on Discord and on this website. Read these before you invite the bot or open the dashboard.</p>
+
+  <div class="grid">
+    <article class="panel full">
+      <h2>1. Follow Discord’s rules</h2>
+      <p>You must follow Discord’s Terms of Service and Community Guidelines. Rhymo does not allow use that breaks Discord’s rules.</p>
+    </article>
+
+    <article class="panel full">
+      <h2>2. Only manage servers you control</h2>
+      <p>Use dashboard tools only on servers where you have the right Discord permissions. Do not try to control servers you do not manage.</p>
+    </article>
+
+    <article class="panel full">
+      <h2>3. Do not abuse security tools</h2>
+      <p>Anti-nuke, anti-raid, anti-spam, quarantine, and related tools are for protection. Do not use them to harass people, raid servers, or cause harm.</p>
+    </article>
+
+    <article class="panel full">
+      <h2>4. Keep permissions tight</h2>
+      <p>Give Rhymo only the permissions it needs. Keep the bot role high enough for security features to work. Do not hand Administrator to bots or people you do not trust.</p>
+    </article>
+
+    <article class="panel full">
+      <h2>5. No malicious content</h2>
+      <p>Do not use Rhymo to send scams, malware links, NSFW spam in safe channels, or content meant to attack others. Embed and interaction builders are for normal server use.</p>
+    </article>
+
+    <article class="panel full">
+      <h2>6. No automation abuse</h2>
+      <p>Do not spam commands, flood the API, bypass cooldowns, or run scripts that overload Rhymo or Discord. Fair use keeps the bot online for everyone.</p>
+    </article>
+
+    <article class="panel full">
+      <h2>7. Promo codes are personal</h2>
+      <p>Redeem codes only on your own account. Do not sell, share, or farm codes. Expired codes and perks end on their own when time is up.</p>
+    </article>
+
+    <article class="panel full">
+      <h2>8. Official site only</h2>
+      <p>This site is the official Rhymo website. Other sites claiming to be Rhymo are not affiliated with us. Do not enter tokens or passwords on lookalike pages.</p>
+    </article>
+
+    <article class="panel full">
+      <h2>9. Your servers, your responsibility</h2>
+      <p>You are responsible for how Rhymo is set up in your servers. Review thresholds, punishments, and staff permissions. Snapshots and logs help, but you still own the outcomes.</p>
+    </article>
+
+    <article class="panel full">
+      <h2>10. Respect privacy</h2>
+      <p>Do not use Rhymo to collect or expose private data without a clear reason and the right permissions. Staff tools are for moderation, not spying on people for fun.</p>
+    </article>
+
+    <article class="panel full">
+      <h2>11. No impersonation</h2>
+      <p>Do not pretend to be Rhymo staff, the bot owner, or the official project. Support questions go through official channels only.</p>
+    </article>
+
+    <article class="panel full">
+      <h2>12. We can restrict access</h2>
+      <p>If someone breaks these guidelines, we may remove bot access, block dashboard use, or refuse support. Serious abuse can be reported to Discord when needed.</p>
+    </article>
+
+    <article class="panel full">
+      <h2>13. Features can change</h2>
+      <p>Commands and website tools can be updated, limited, or removed. Security features stay free. Fun and quality of life perks may change over time.</p>
+    </article>
+
+    <article class="panel full">
+      <h2>14. Need help</h2>
+      <p>Use the Help Center on this site, the docs book icon in the menu, or the official support server. Bring clear details when something breaks.</p>
+      <p><a href="https://discord.gg/jhwtDGCyC8" target="_blank" rel="noopener noreferrer">Join the support server</a></p>
+    </article>
+  </div>
+</section>
+
 <section class="page" id="page-terms">
   <div class="eyebrow">Legal</div>
   <h1>Terms of Service</h1>
@@ -8438,6 +8517,7 @@ const pages = [
   ["settings", "Settings"],
   ["promo-codes", "Make Promo Codes"],
   ["admin-chat", "Admin Chat"],
+  ["guidelines", "Guidelines"],
   ["terms", "Terms of Service"],
   ["privacy", "Privacy Policy"]
 ];
@@ -8589,7 +8669,7 @@ function buildNav(container) {
       }
     },
     { label: "Info", items: ["notifications", "help", "changelog", "discovery"] },
-    { label: "Account", items: ["settings", "language", "terms", "privacy"] }
+    { label: "Account", items: ["settings", "language", "guidelines", "terms", "privacy"] }
   ];
   // Website section: owner tools + staff admin chat
   if (typeof isOwner !== "undefined" && isOwner) {
@@ -10434,6 +10514,7 @@ const searchIndex = [
   { title: "Discord login", description: "Sign in, account profile, session, and logout", page: "dashboard" },
   { title: "Add Rhymo to Discord", description: "Install the bot from Settings", page: "settings" },
   { title: "Privacy and data", description: "Privacy Policy and account sessions", page: "privacy" },
+  { title: "Guidelines", description: "Rules for using Rhymo on Discord and the website", page: "guidelines" },
   { title: "Terms and usage", description: "Terms of Service", page: "terms" },
   { title: "OAuth2 help", description: "Login troubleshooting", page: "help" },
   { title: "Moderation activity", description: "Review activity and recent commands for a server", page: "servers" },
