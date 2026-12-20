@@ -7302,7 +7302,7 @@ body.verify-mode #accountBtn {
 <section class="page" id="page-ai-assistant">
   <div class="eyebrow">Assistant</div>
   <h1>AI Assistant</h1>
-  <p class="sub">This feature is temporarily unavailable.</p>
+  <p class="sub">This section is paused for now.</p>
   <div class="grid">
     <article class="panel full">
       <div class="empty">The AI Assistant has been removed for now. Check back later.</div>
@@ -7341,7 +7341,7 @@ body.verify-mode #accountBtn {
 <section class="page" id="page-notifications">
   <div class="eyebrow">Updates</div>
   <h1>Notification Center</h1>
-  <p class="sub">Announcements and heads-ups when something on Rhymo changes.</p>
+  <p class="sub">Announcements and quick updates when something on Rhymo changes.</p>
   <div class="grid">
     <article class="panel full" id="announceAdminPanel" style="display:none;">
       <h2>Post Announcement (Owner)</h2>
@@ -7356,7 +7356,7 @@ body.verify-mode #accountBtn {
     </article>
     <article class="panel full">
       <h2>Announcements</h2>
-      <div id="notificationList"><div class="empty">Loading announcements...</div></div>
+      <div id="notificationList"><div class="empty">Loading announcements…</div></div>
     </article>
   </div>
 </section>
@@ -7442,7 +7442,7 @@ body.verify-mode #accountBtn {
       <div class="mod-tools-grid">
         <label class="field">
           <span>Discord user ID</span>
-          <input id="modUserId" type="text" inputmode="numeric" maxlength="22" placeholder="e.g. 123456789012345678" disabled>
+          <input id="modUserId" type="text" inputmode="numeric" maxlength="22" placeholder="Discord user ID" disabled>
         </label>
         <label class="field">
           <span>Reason (optional)</span>
@@ -7827,7 +7827,7 @@ body.verify-mode #accountBtn {
     <article class="panel full" id="changelogAdminPanel" style="display:none;">
       <h2>Post Changelog Entry (Owner)</h2>
       <p class="muted" style="margin-bottom:12px;">Only you can see this. Create a new changelog entry.</p>
-      <label class="field"><span>Title</span><input id="changelogTitle" type="text" maxlength="200" placeholder="e.g. Dashboard redesign"></label>
+      <label class="field"><span>Title</span><input id="changelogTitle" type="text" maxlength="200" placeholder="Changelog title"></label>
       <label class="field"><span>Content</span><textarea id="changelogContent" placeholder="Describe what changed..."></textarea></label>
       <div class="actions">
         <button class="primary" id="publishChangelogBtn">Publish Entry</button>
@@ -7837,7 +7837,7 @@ body.verify-mode #accountBtn {
     </article>
     <article class="panel full">
       <h2>Published Entries</h2>
-      <div id="changelogList"><div class="empty">Loading changelog...</div></div>
+      <div id="changelogList"><div class="empty">Loading changelog…</div></div>
     </article>
   </div>
 </section>
@@ -7858,7 +7858,7 @@ body.verify-mode #accountBtn {
     <article class="panel full">
       <label class="field" style="margin:0;">
         <span>Search commands</span>
-        <input id="commandSearch" type="search" placeholder="e.g. ban, welcome, prefix..." autocomplete="off">
+        <input id="commandSearch" type="search" placeholder="Search commands" autocomplete="off">
       </label>
     </article>
     <article class="panel full">
@@ -7866,7 +7866,7 @@ body.verify-mode #accountBtn {
         <h2 style="margin:0;">Commands</h2>
         <span class="pill" id="commandCount">-</span>
       </div>
-      <div id="commandList"><div class="empty">Loading commands...</div></div>
+      <div id="commandList"><div class="empty">Loading commands…</div></div>
     </article>
   </div>
 </section>
@@ -8121,6 +8121,8 @@ body.verify-mode #accountBtn {
     </article>
   </div>
 </section>
+
+
 
 
 <section class="page" id="page-admin-chat">
@@ -10826,11 +10828,11 @@ async function loadServers(options = {}) {
   const button = $("loadServersBtn");
   if (!silent) {
     button.disabled = true;
-    button.textContent = "Loading...";
-    serverMessage("Loading your manageable Discord servers...");
+    button.textContent = "Loading…";
+    serverMessage("Loading servers you can manage…");
   }
   if (!silent && !managedServers.length) {
-    renderManagedServerList("Loading your servers...");
+    renderManagedServerList("Loading your servers…");
   }
 
   try {
@@ -10969,7 +10971,7 @@ async function loadCommandLogs(options = {}) {
     target.replaceChildren();
     const loading = document.createElement("div");
     loading.className = "empty";
-    loading.textContent = "Loading recent commands...";
+    loading.textContent = "Loading recent commands…";
     target.appendChild(loading);
   }
   if ($("loadCommandLogsBtn")) $("loadCommandLogsBtn").disabled = true;
@@ -11067,7 +11069,7 @@ async function loadServerDetails(options = {}) {
   const selected = managedServers.find(item => item.id === guildId);
   $("selectedServerName").textContent = selected?.name || "Selected server";
   if (!silent) {
-    $("selectedServerDescription").textContent = "Loading server details...";
+    $("selectedServerDescription").textContent = "Loading server details…";
     $("selectedBotStatus").textContent = "Checking...";
     $("selectedCommandCount").textContent = "-";
     $("serverPulsePill").textContent = "Loading";
@@ -11422,6 +11424,8 @@ async function loadSiteAdmins() {
     list.innerHTML = '<p class="muted">Failed to load admins.</p>';
   }
 }
+
+
 
 function wireSiteAdminManager() {
   const btn = $("siteAdminGrantBtn");
@@ -11827,8 +11831,8 @@ async function loadSitePosts() {
     );
   } catch (error) {
     console.error("Loading site posts failed:", error);
-    renderPostList("notificationList", [], "Announcements are temporarily unavailable.");
-    renderPostList("changelogList", [], "Changelog is temporarily unavailable.");
+    renderPostList("notificationList", [], "Announcements are unavailable right now.");
+    renderPostList("changelogList", [], "Changelog is unavailable right now.");
   }
 }
 
