@@ -561,8 +561,10 @@ span.pill.owner-pill.show,
   width: 18px;
   text-align: center;
   color: var(--accent);
-  font-weight: 800;
-  font-size: 13px;
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1;
+  flex: 0 0 18px;
   transition: transform 0.2s ease;
 }
 .navbtn:hover {
@@ -4304,6 +4306,22 @@ img.lp-mascot,
 .navbtn .ns {
   display: inline-block;
   transform: none !important;
+}
+
+
+#drawer .navbtn-parent .ns,
+.sidebar .navbtn-parent .ns {
+  flex: 0 0 18px;
+  width: 18px;
+  text-align: center;
+}
+#drawer .navbtn-parent,
+.sidebar .navbtn-parent {
+  justify-content: flex-start !important;
+}
+#drawer .navbtn-parent .nav-sub-chevron,
+.sidebar .navbtn-parent .nav-sub-chevron {
+  margin-left: auto;
 }
 
 /* SUBMENU HARD FIX */
@@ -8645,6 +8663,33 @@ function showPage(id, push = true) {
 
 
 
+const NAV_ICONS = {
+  home: "⌂",
+  features: "✦",
+  dashboard: "▦",
+  status: "◉",
+  servers: "▣",
+  commands: "⌘",
+  notifications: "◈",
+  help: "?",
+  changelog: "☰",
+  discovery: "◎",
+  settings: "⚙",
+  language: "文",
+  guidelines: "☰",
+  terms: "§",
+  privacy: "◎",
+  "embed-builder": "▭",
+  "interaction-builder": "⧉",
+  antinuke: "◆",
+  "promo-codes": "★",
+  "admin-chat": "✎"
+};
+
+function navIcon(id) {
+  return NAV_ICONS[id] || "•";
+}
+
 function buildNav(container) {
   // Rebuild both menus when called with no target (after owner/admin check)
   if (!container) {
@@ -8703,14 +8748,18 @@ function buildNav(container) {
         parentBtn.setAttribute("aria-expanded", "false");
         parentBtn.setAttribute("aria-label", "Servers menu");
         parentBtn.replaceChildren();
+        const parentIcon = document.createElement("span");
+        parentIcon.className = "ns";
+        parentIcon.setAttribute("aria-hidden", "true");
+        parentIcon.textContent = navIcon("servers");
         const parentLabel = document.createElement("span");
         parentLabel.className = "nav-parent-label";
         parentLabel.textContent = "Servers";
         const parentChev = document.createElement("span");
         parentChev.className = "nav-sub-chevron";
         parentChev.setAttribute("aria-hidden", "true");
-        parentChev.textContent = "›";
-        parentBtn.append(parentLabel, parentChev);
+        parentChev.textContent = "▾";
+        parentBtn.append(parentIcon, parentLabel, parentChev);
         parentBtn.addEventListener("click", e => {
           e.preventDefault();
           e.stopPropagation();
@@ -8734,7 +8783,7 @@ function buildNav(container) {
           b.type = "button";
           b.className = "navbtn navbtn-sub";
           b.dataset.go = item.id;
-          b.innerHTML = `<span class="ns">›</span><span>${item.label}</span>`;
+          b.innerHTML = `<span class="ns">${navIcon(item.id)}</span><span>${item.label}</span>`;
           b.addEventListener("click", e => {
             e.preventDefault();
             e.stopPropagation();
@@ -8750,7 +8799,7 @@ function buildNav(container) {
       const btn = document.createElement("button");
       btn.className = "navbtn";
       btn.dataset.go = id;
-      btn.innerHTML = `<span class="ns">›</span><span>${entry[1]}</span>`;
+      btn.innerHTML = `<span class="ns">${navIcon(id)}</span><span>${entry[1]}</span>`;
       btn.addEventListener("click", () => showPage(id));
       container.appendChild(btn);
     });
@@ -8766,7 +8815,7 @@ function buildNav(container) {
     dLink.type = "button";
     dLink.className = "navbtn";
     dLink.setAttribute("data-discovery-nav", "1");
-    dLink.textContent = "Server Discovery";
+    dLink.innerHTML = `<span class="ns">${navIcon("discovery")}</span><span>Server Discovery</span>`;
     dLink.addEventListener("click", () => {
       if (typeof showPage === "function") showPage("discovery");
       const drawer = document.getElementById("drawer");
