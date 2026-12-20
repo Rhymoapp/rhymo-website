@@ -7801,6 +7801,91 @@ body.verify-mode #accountBtn {
     </article>
   </div>
 </section>
+
+<section class="page" id="page-social-notifications">
+  <div class="eyebrow">Servers</div>
+  <h1>Social Notifications</h1>
+  <p class="sub">Send platform alerts through Discord webhooks. Delivery does not use the bot. Feed checks stay light.</p>
+  <div class="cmd-notice" role="note">
+    <span class="cmd-notice-icon" aria-hidden="true">!</span>
+    <div class="cmd-notice-text">
+      <strong>Webhook delivery</strong>
+      Create a webhook in your Discord channel settings, paste it here, then save. Use Test send to confirm the channel gets an embed.
+    </div>
+  </div>
+  <div class="grid">
+    <article class="panel full">
+      <div class="panel-head">
+        <div>
+          <h2 style="margin:0;">Server</h2>
+          <p class="muted" style="margin:4px 0 0;font-size:13px;">Only servers you can manage are listed.</p>
+        </div>
+        <button type="button" id="socialRefreshServersBtn">Refresh</button>
+      </div>
+      <div style="margin-top:14px;">
+        <span class="muted" style="display:block;font-size:13px;margin-bottom:8px;">Choose a server</span>
+        <div id="socialServerList" class="managed-server-list" role="list" aria-label="Servers you can manage">
+          <div class="server-list-empty">Sign in with Discord to load servers you manage.</div>
+        </div>
+        <input type="hidden" id="socialServerSelect" value="">
+      </div>
+      <div id="socialMessage" class="notice" role="status" style="margin-top:12px;"></div>
+    </article>
+
+    <article class="panel full" id="socialFormPanel" hidden>
+      <div class="panel-head">
+        <div>
+          <h2 style="margin:0;">Add feed</h2>
+          <p class="muted" style="margin:4px 0 0;font-size:13px;">YouTube, Twitch, Kick, or TikTok. Watcher support rolls out one platform at a time.</p>
+        </div>
+      </div>
+      <div class="grid" style="margin-top:12px;gap:12px;">
+        <label class="field"><span>Platform</span>
+          <select id="socialPlatform">
+            <option value="youtube">YouTube</option>
+            <option value="twitch">Twitch</option>
+            <option value="kick">Kick</option>
+            <option value="tiktok">TikTok</option>
+          </select>
+        </label>
+        <label class="field"><span>Channel / username / feed id</span>
+          <input id="socialFeedKey" type="text" maxlength="200" placeholder="e.g. channel URL, @handle, or id" autocomplete="off">
+        </label>
+        <label class="field"><span>Discord webhook URL</span>
+          <input id="socialWebhookUrl" type="url" maxlength="300" placeholder="https://discord.com/api/webhooks/..." autocomplete="off">
+        </label>
+        <label class="field"><span>Embed title</span>
+          <input id="socialEmbedTitle" type="text" maxlength="120" placeholder="New upload" autocomplete="off">
+        </label>
+        <label class="field"><span>Message above embed</span>
+          <input id="socialMessageTemplate" type="text" maxlength="500" placeholder="Optional text above the embed" autocomplete="off">
+        </label>
+        <label class="field"><span>Role pings</span>
+          <input id="socialRolePings" type="text" maxlength="400" placeholder="<@&roleId> or @everyone" autocomplete="off">
+        </label>
+        <label class="field"><span>Embed color</span>
+          <input id="socialEmbedColor" type="text" maxlength="20" value="#8b7cff" placeholder="#8b7cff" autocomplete="off">
+        </label>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;">
+        <button type="button" class="primary" id="socialSaveBtn">Save feed</button>
+        <button type="button" id="socialTestBtn">Test send</button>
+      </div>
+    </article>
+
+    <article class="panel full" id="socialListPanel" hidden>
+      <div class="panel-head">
+        <div>
+          <h2 style="margin:0;">Saved feeds</h2>
+          <p class="muted" style="margin:4px 0 0;font-size:13px;">Config only. Delivery goes through the webhook.</p>
+        </div>
+        <button type="button" id="socialReloadFeedsBtn">Reload</button>
+      </div>
+      <div id="socialFeedsList" style="margin-top:12px;"></div>
+    </article>
+  </div>
+</section>
+
 <section class="page" id="page-help">
   <div class="eyebrow">Support</div>
   <h1>Help Center</h1>
@@ -8545,6 +8630,7 @@ const pages = [
   ["embed-builder", "Embed Builder"],
   ["interaction-builder", "Interaction Builder"],
   ["antinuke", "Anti-Nuke Management"],
+  ["social-notifications", "Social Notifications"],
   ["commands", "Command Explorer"],
   ["help", "Help Center"],
   ["changelog", "Changelog"],
@@ -8617,13 +8703,17 @@ function showPage(id, push = true) {
     if (home) home.classList.add("active");
     id = "home";
   }
+
+  if (id === "social-notifications") {
+    ensureSocialServers();
+  }
   if (id === "antinuke") {
     try { ensureAntinukeServers(true); } catch (e) { console.error(e); }
   }
 
   document.querySelectorAll(".navbtn").forEach(b => {
     const go = b.dataset.go;
-    const isServerFamily = id === "servers" || id === "embed-builder" || id === "interaction-builder" || id === "antinuke" || id === "antinuke";
+    const isServerFamily = id === "servers" || id === "embed-builder" || id === "interaction-builder" || id === "antinuke" || id === "social-notifications";
     const active = go === id || (b.classList.contains("navbtn-parent") && b.dataset.submenu === "servers" && isServerFamily);
     b.classList.toggle("active", !!active);
   });
@@ -8698,6 +8788,7 @@ const NAV_ICON_PATHS = {
   "embed-builder": '<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 10h16"/><path d="M8 14h5"/>',
   "interaction-builder": '<rect x="4" y="6" width="7" height="5" rx="1.5"/><rect x="13" y="6" width="7" height="5" rx="1.5"/><path d="M8 14.5h8"/><path d="M12 14.5v4"/><path d="M9.5 20h5"/>',
   antinuke: '<path d="M12 3.5 19 6.5v5.2c0 4.3-2.9 7.4-7 8.8-4.1-1.4-7-4.5-7-8.8V6.5L12 3.5z"/><path d="M9.5 12.2 11.2 14l3.5-3.8"/>',
+  "social-notifications": '<path d="M4.5 7.5h15v9.5a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2V7.5z"/><path d="M4.5 7.5 12 12l7.5-4.5"/><circle cx="18.5" cy="6" r="2.2"/>',
   "promo-codes": '<path d="M4.5 9.5 12 4l7.5 5.5v8A2 2 0 0 1 17.5 20h-11A2 2 0 0 1 4.5 17.5v-8z"/><path d="M9.5 12h5"/><path d="M9.5 15h3.5"/>',
   "admin-chat": '<path d="M6 5.5h12A2.5 2.5 0 0 1 20.5 8v6A2.5 2.5 0 0 1 18 16.5h-5L8 20v-3.5H6A2.5 2.5 0 0 1 3.5 14V8A2.5 2.5 0 0 1 6 5.5z"/><path d="M8.5 10.5h7"/><path d="M8.5 13.5h4.5"/>'
 };
@@ -8728,7 +8819,8 @@ function buildNav(container) {
           { id: "servers", label: "Overview" },
           { id: "embed-builder", label: "Embed Builder" },
           { id: "interaction-builder", label: "Interaction Builder" },
-          { id: "antinuke", label: "Anti-Nuke Management" }
+          { id: "antinuke", label: "Anti-Nuke Management" },
+          { id: "social-notifications", label: "Social Notifications" }
         ]
       }
     },
@@ -8862,6 +8954,192 @@ function buildNav(container) {
   }
 }
 
+
+
+/* ===== Social Notifications ===== */
+let socialSelectedGuildId = "";
+
+function socialMsg(text, type) {
+  const el = $("socialMessage");
+  if (!el) return;
+  el.textContent = text || "";
+  el.classList.remove("success", "error", "warn");
+  const kind = feedbackType(text, type);
+  if (kind === "success" || kind === "error" || kind === "warn") el.classList.add(kind);
+}
+
+function renderSocialServerList() {
+  const box = $("socialServerList");
+  if (!box) return;
+  box.innerHTML = "";
+  if (!Array.isArray(managedServers) || !managedServers.length) {
+    box.innerHTML = '<div class="server-list-empty">Sign in with Discord to load servers you manage.</div>';
+    return;
+  }
+  managedServers.forEach(server => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "managed-server-row" + (socialSelectedGuildId === server.id ? " active" : "");
+    btn.dataset.guildId = server.id;
+    const icon = document.createElement("span");
+    icon.className = "server-chip-icon" + (server.icon ? "" : " placeholder");
+    if (server.icon) {
+      const img = document.createElement("img");
+      img.src = server.icon;
+      img.alt = "";
+      icon.appendChild(img);
+    } else {
+      icon.textContent = (server.name || "?").slice(0, 1).toUpperCase();
+    }
+    const label = document.createElement("span");
+    label.textContent = server.name || server.id;
+    btn.append(icon, label);
+    btn.addEventListener("click", () => {
+      socialSelectedGuildId = server.id;
+      const hidden = $("socialServerSelect");
+      if (hidden) hidden.value = server.id;
+      renderSocialServerList();
+      const form = $("socialFormPanel");
+      const list = $("socialListPanel");
+      if (form) form.hidden = false;
+      if (list) list.hidden = false;
+      socialMsg("Server selected. Add a feed or reload saved ones.");
+      loadSocialFeeds();
+    });
+    box.appendChild(btn);
+  });
+}
+
+async function ensureSocialServers() {
+  if (!Array.isArray(managedServers) || !managedServers.length) {
+    if (typeof loadServers === "function") await loadServers(true);
+  }
+  renderSocialServerList();
+}
+
+async function loadSocialFeeds() {
+  const list = $("socialFeedsList");
+  if (!list) return;
+  if (!socialSelectedGuildId) {
+    list.innerHTML = '<div class="empty">Choose a server first.</div>';
+    return;
+  }
+  list.innerHTML = '<div class="empty">Loading feeds…</div>';
+  try {
+    const res = await fetch(api(`/api/social/feeds?guild_id=${encodeURIComponent(socialSelectedGuildId)}`), {
+      credentials: "include"
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      list.innerHTML = `<div class="empty">${data.error || "Could not load feeds."}</div>`;
+      return;
+    }
+    const feeds = Array.isArray(data.feeds) ? data.feeds : [];
+    if (!feeds.length) {
+      list.innerHTML = '<div class="empty">No feeds saved for this server yet.</div>';
+      return;
+    }
+    list.innerHTML = "";
+    feeds.forEach(feed => {
+      const row = document.createElement("div");
+      row.className = "antinuke-row";
+      row.style.cssText = "display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.06);";
+      const left = document.createElement("div");
+      left.innerHTML = `<div class="antinuke-name" style="font-weight:600;">${escapeHtml(feed.platform)} · ${escapeHtml(feed.feed_key)}</div>
+        <div class="muted" style="font-size:12px;margin-top:4px;">Webhook ${escapeHtml(feed.webhook_url_masked || "saved")}</div>
+        <div class="muted" style="font-size:12px;margin-top:2px;">${feed.enabled === false ? "Disabled" : "Enabled"} · ${escapeHtml(feed.embed_title || "Default title")}</div>`;
+      const del = document.createElement("button");
+      del.type = "button";
+      del.textContent = "Delete";
+      del.addEventListener("click", async () => {
+        if (!confirm("Delete this feed?")) return;
+        try {
+          const r = await fetch(api(`/api/social/feeds/${feed.id}`), { method: "DELETE", credentials: "include" });
+          const d = await r.json().catch(() => ({}));
+          if (!r.ok) {
+            toast(d.error || "Could not delete feed.", "error");
+            return;
+          }
+          toast("Feed deleted.", "success");
+          loadSocialFeeds();
+        } catch (_) {
+          toast("Could not delete feed.", "error");
+        }
+      });
+      row.append(left, del);
+      list.appendChild(row);
+    });
+  } catch (_) {
+    list.innerHTML = '<div class="empty">Could not load feeds.</div>';
+  }
+}
+
+function socialFormPayload() {
+  return {
+    guild_id: socialSelectedGuildId,
+    platform: ($("socialPlatform")?.value || "youtube").trim(),
+    feed_key: ($("socialFeedKey")?.value || "").trim(),
+    webhook_url: ($("socialWebhookUrl")?.value || "").trim(),
+    message_template: ($("socialMessageTemplate")?.value || "").trim(),
+    role_pings: ($("socialRolePings")?.value || "").trim(),
+    embed_title: ($("socialEmbedTitle")?.value || "").trim(),
+    embed_color: ($("socialEmbedColor")?.value || "#8b7cff").trim()
+  };
+}
+
+async function saveSocialFeed() {
+  const payload = socialFormPayload();
+  if (!payload.guild_id) return socialMsg("Choose a server first.", "warn");
+  if (!payload.feed_key) return socialMsg("Enter a channel, username, or feed id.", "warn");
+  if (!payload.webhook_url) return socialMsg("Paste a Discord webhook URL.", "warn");
+  try {
+    const res = await fetch(api("/api/social/feeds"), {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      socialMsg(data.error || "Could not save feed.", "error");
+      return;
+    }
+    socialMsg("Feed saved.", "success");
+    toast("Feed saved.", "success");
+    loadSocialFeeds();
+  } catch (_) {
+    socialMsg("Could not save feed.", "error");
+  }
+}
+
+async function testSocialWebhook() {
+  const payload = socialFormPayload();
+  if (!payload.webhook_url) return socialMsg("Paste a Discord webhook URL first.", "warn");
+  try {
+    const res = await fetch(api("/api/social/test"), {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      socialMsg(data.error || "Test send failed.", "error");
+      return;
+    }
+    socialMsg("Test embed sent through the webhook.", "success");
+    toast("Test notification sent.", "success");
+  } catch (_) {
+    socialMsg("Test send failed.", "error");
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  $("socialRefreshServersBtn")?.addEventListener("click", () => ensureSocialServers());
+  $("socialReloadFeedsBtn")?.addEventListener("click", () => loadSocialFeeds());
+  $("socialSaveBtn")?.addEventListener("click", () => saveSocialFeed());
+  $("socialTestBtn")?.addEventListener("click", () => testSocialWebhook());
+});
 
 buildNav($("sidebar"));
 buildNav($("drawer"));
