@@ -865,6 +865,23 @@ p { margin: 0 0 12px; line-height: 1.6; }
 .social-platform-card[data-platform="kick"].active { border-color: rgba(83,252,24,0.45); background: rgba(83,252,24,0.10); color: #eaffea; }
 .social-platform-card[data-platform="tiktok"].active { border-color: rgba(255,255,255,0.35); background: rgba(255,255,255,0.08); }
 #page-social-notifications .panel:hover { transform: none; }
+.social-feed-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex: 0 0 40px;
+  border: 1px solid rgba(255,255,255,0.1);
+  background: rgba(0,0,0,0.25);
+}
+.social-feed-avatar.placeholder {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 14px;
+}
+
 
 /* ========== FORMS ========== */
 .field { display: block; margin: 12px 0; }
@@ -9175,19 +9192,30 @@ async function loadSocialFeeds() {
     list.innerHTML = "";
     feeds.forEach(feed => {
       const row = document.createElement("div");
-      row.className = "antinuke-row";
-      row.style.cssText = "display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.06);";
+      row.className = "antinuke-row social-feed-row";
+      row.style.cssText = "display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid rgba(255,255,255,0.06);";
       const left = document.createElement("div");
+      left.style.cssText = "display:flex;align-items:center;gap:12px;min-width:0;flex:1;";
       const plat = String(feed.platform || "").toLowerCase();
       const platColor = plat === "youtube" ? "#FF0000" : plat === "twitch" ? "#9146FF" : plat === "kick" ? "#53FC18" : "#ffffff";
-      left.innerHTML = `<div class="antinuke-name" style="font-weight:600;display:flex;align-items:center;gap:8px;">
-          <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${platColor};flex:0 0 auto;"></span>
-          <span style="text-transform:capitalize;">${escapeHtml(feed.platform)}</span>
-          <span class="muted">·</span>
-          <span>${escapeHtml(feed.feed_key)}</span>
-        </div>
-        <div class="muted" style="font-size:12px;margin-top:4px;">Webhook ${escapeHtml(feed.webhook_url_masked || "saved")}</div>
-        <div class="muted" style="font-size:12px;margin-top:2px;">${feed.enabled === false ? "Disabled" : "Enabled"} · ${escapeHtml(feed.embed_title || "Default title")}</div>`;
+      const name = feed.display_name || feed.feed_key || "Unknown";
+      const avatar = feed.avatar_url
+        ? `<img class="social-feed-avatar" src="${escapeHtml(feed.avatar_url)}" alt="" width="40" height="40" loading="lazy" referrerpolicy="no-referrer">`
+        : `<span class="social-feed-avatar placeholder" style="background:${platColor}22;color:${platColor};">${escapeHtml(String(name).slice(0,1).toUpperCase())}</span>`;
+      const profileLink = feed.profile_url
+        ? `<a href="${escapeHtml(feed.profile_url)}" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:none;">${escapeHtml(name)}</a>`
+        : escapeHtml(name);
+      left.innerHTML = `${avatar}
+        <div style="min-width:0;">
+          <div class="antinuke-name" style="font-weight:600;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${platColor};flex:0 0 auto;"></span>
+            <span style="text-transform:capitalize;">${escapeHtml(feed.platform)}</span>
+            <span class="muted">·</span>
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:180px;">${profileLink}</span>
+          </div>
+          <div class="muted" style="font-size:12px;margin-top:4px;">@${escapeHtml(feed.feed_key)}</div>
+          <div class="muted" style="font-size:12px;margin-top:2px;">${feed.enabled === false ? "Disabled" : "Enabled"} · ${escapeHtml(feed.embed_title || "Default title")}</div>
+        </div>`;
       const del = document.createElement("button");
       del.type = "button";
       del.textContent = "Delete";
@@ -9232,11 +9260,17 @@ async function saveSocialFeed() {
   if (!payload.guild_id) return socialMsg("Choose a server first.", "warn");
   if (!payload.feed_key) return socialMsg("Enter a channel, username, or feed id.", "warn");
   if (!payload.webhook_url) return socialMsg("Paste a Discord webhook URL.", "warn");
+  const btn = $("socialSaveBtn");
   try {
     if (!currentUser) {
       socialMsg("Sign in with Discord first.", "warn");
       return;
     }
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = "Checking profile…";
+    }
+    socialMsg("Checking that profile…");
     const res = await request("/api/social/feeds", {
       method: "POST",
       body: payload
@@ -9252,6 +9286,11 @@ async function saveSocialFeed() {
     loadSocialFeeds();
   } catch (_) {
     socialMsg("Could not save feed.", "error");
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = "Save feed";
+    }
   }
 }
 
