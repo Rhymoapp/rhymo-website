@@ -780,6 +780,92 @@ p { margin: 0 0 12px; line-height: 1.6; }
   letter-spacing: 0.02em;
 }
 
+
+/* Social Notifications form */
+.social-form {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 12px;
+  width: 100%;
+}
+.social-form .field {
+  width: 100%;
+  margin: 8px 0;
+  min-width: 0;
+}
+.social-form .field span {
+  display: block;
+  margin-bottom: 6px;
+}
+.social-form input,
+.social-form select,
+.social-form textarea {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.social-platform-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+}
+@media (min-width: 640px) {
+  .social-platform-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.social-platform-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 88px;
+  padding: 12px 8px;
+  border-radius: 14px;
+  border: 1px solid rgba(255,255,255,0.08);
+  background: rgba(0,0,0,0.22);
+  color: var(--muted);
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease, transform 0.15s ease;
+  user-select: none;
+}
+.social-platform-card:hover {
+  border-color: rgba(167,139,250,0.35);
+  color: var(--text);
+  transform: translateY(-1px);
+}
+.social-platform-card.active {
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  background: color-mix(in srgb, var(--accent) 14%, rgba(0,0,0,0.25));
+  color: #f5f3ff;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+.social-platform-card .sp-logo {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.social-platform-card .sp-logo svg {
+  width: 28px;
+  height: 28px;
+  display: block;
+}
+.social-platform-card .sp-name {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.social-platform-card[data-platform="youtube"].active { border-color: rgba(255,0,0,0.55); background: rgba(255,0,0,0.12); }
+.social-platform-card[data-platform="twitch"].active { border-color: rgba(145,70,255,0.55); background: rgba(145,70,255,0.14); }
+.social-platform-card[data-platform="kick"].active { border-color: rgba(83,252,24,0.45); background: rgba(83,252,24,0.10); color: #eaffea; }
+.social-platform-card[data-platform="tiktok"].active { border-color: rgba(255,255,255,0.35); background: rgba(255,255,255,0.08); }
+#page-social-notifications .panel:hover { transform: none; }
+
 /* ========== FORMS ========== */
 .field { display: block; margin: 12px 0; }
 .field span {
@@ -7839,17 +7925,39 @@ body.verify-mode #accountBtn {
           <p class="muted" style="margin:4px 0 0;font-size:13px;">YouTube, Twitch, Kick, or TikTok. Watcher support rolls out one platform at a time.</p>
         </div>
       </div>
-      <div class="grid" style="margin-top:12px;gap:12px;">
-        <label class="field"><span>Platform</span>
-          <select id="socialPlatform">
-            <option value="youtube">YouTube</option>
-            <option value="twitch">Twitch</option>
-            <option value="kick">Kick</option>
-            <option value="tiktok">TikTok</option>
-          </select>
-        </label>
+      <div class="social-form">
+        <div class="field">
+          <span>Platform</span>
+          <div class="social-platform-grid" id="socialPlatformGrid" role="listbox" aria-label="Platform">
+            <button type="button" class="social-platform-card active" data-platform="youtube" role="option" aria-selected="true">
+              <span class="sp-logo" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="#FF0000"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31.5 31.5 0 0 0 0 12a31.5 31.5 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31.5 31.5 0 0 0 24 12a31.5 31.5 0 0 0-.5-5.8zM9.8 15.5v-7L16 12l-6.2 3.5z"/></svg>
+              </span>
+              <span class="sp-name">YouTube</span>
+            </button>
+            <button type="button" class="social-platform-card" data-platform="twitch" role="option" aria-selected="false">
+              <span class="sp-logo" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="#9146FF"><path d="M4.3 2 2 4.3v15.4h5.1V22l2.3-2.3h3.7L20.6 12V2H4.3zm14.9 9.1-3.4 3.4h-3.4l-2.3 2.3v-2.3H7.4V3.7h11.8v7.4zM14.3 7.4h1.7v5.1h-1.7V7.4zm-4.6 0H11v5.1H9.7V7.4z"/></svg>
+              </span>
+              <span class="sp-name">Twitch</span>
+            </button>
+            <button type="button" class="social-platform-card" data-platform="kick" role="option" aria-selected="false">
+              <span class="sp-logo" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="#53FC18"><path d="M3 3h6.5v5.2L14.2 3H21l-6.2 7.2L21 21h-6.8l-4.7-6.3V21H3V3z"/></svg>
+              </span>
+              <span class="sp-name">Kick</span>
+            </button>
+            <button type="button" class="social-platform-card" data-platform="tiktok" role="option" aria-selected="false">
+              <span class="sp-logo" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="#fff"><path d="M19.6 7.4a6.5 6.5 0 0 1-3.8-1.2v8.1a5.9 5.9 0 1 1-5.1-5.8v3.1a2.8 2.8 0 1 0 2 2.7V2h3a6.5 6.5 0 0 0 3.9 3.7v1.7z"/></svg>
+              </span>
+              <span class="sp-name">TikTok</span>
+            </button>
+          </div>
+          <input type="hidden" id="socialPlatform" value="youtube">
+        </div>
         <label class="field"><span>Channel / username / feed id</span>
-          <input id="socialFeedKey" type="text" maxlength="200" placeholder="e.g. channel URL, @handle, or id" autocomplete="off">
+          <input id="socialFeedKey" type="text" maxlength="200" placeholder="Channel URL, @handle, or id" autocomplete="off">
         </label>
         <label class="field"><span>Discord webhook URL</span>
           <input id="socialWebhookUrl" type="url" maxlength="300" placeholder="https://discord.com/api/webhooks/..." autocomplete="off">
@@ -9045,7 +9153,14 @@ async function loadSocialFeeds() {
       row.className = "antinuke-row";
       row.style.cssText = "display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.06);";
       const left = document.createElement("div");
-      left.innerHTML = `<div class="antinuke-name" style="font-weight:600;">${escapeHtml(feed.platform)} · ${escapeHtml(feed.feed_key)}</div>
+      const plat = String(feed.platform || "").toLowerCase();
+      const platColor = plat === "youtube" ? "#FF0000" : plat === "twitch" ? "#9146FF" : plat === "kick" ? "#53FC18" : "#ffffff";
+      left.innerHTML = `<div class="antinuke-name" style="font-weight:600;display:flex;align-items:center;gap:8px;">
+          <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${platColor};flex:0 0 auto;"></span>
+          <span style="text-transform:capitalize;">${escapeHtml(feed.platform)}</span>
+          <span class="muted">·</span>
+          <span>${escapeHtml(feed.feed_key)}</span>
+        </div>
         <div class="muted" style="font-size:12px;margin-top:4px;">Webhook ${escapeHtml(feed.webhook_url_masked || "saved")}</div>
         <div class="muted" style="font-size:12px;margin-top:2px;">${feed.enabled === false ? "Disabled" : "Enabled"} · ${escapeHtml(feed.embed_title || "Default title")}</div>`;
       const del = document.createElement("button");
@@ -9139,6 +9254,30 @@ document.addEventListener("DOMContentLoaded", () => {
   $("socialReloadFeedsBtn")?.addEventListener("click", () => loadSocialFeeds());
   $("socialSaveBtn")?.addEventListener("click", () => saveSocialFeed());
   $("socialTestBtn")?.addEventListener("click", () => testSocialWebhook());
+  const grid = $("socialPlatformGrid");
+  if (grid) {
+    grid.querySelectorAll(".social-platform-card").forEach(card => {
+      card.addEventListener("click", () => {
+        grid.querySelectorAll(".social-platform-card").forEach(c => {
+          c.classList.remove("active");
+          c.setAttribute("aria-selected", "false");
+        });
+        card.classList.add("active");
+        card.setAttribute("aria-selected", "true");
+        const hidden = $("socialPlatform");
+        if (hidden) hidden.value = card.dataset.platform || "youtube";
+        const color = $("socialEmbedColor");
+        if (color && !color.dataset.touched) {
+          const map = { youtube: "#FF0000", twitch: "#9146FF", kick: "#53FC18", tiktok: "#ffffff" };
+          color.value = map[card.dataset.platform] || "#8b7cff";
+        }
+      });
+    });
+  }
+  $("socialEmbedColor")?.addEventListener("input", () => {
+    const color = $("socialEmbedColor");
+    if (color) color.dataset.touched = "1";
+  });
 });
 
 buildNav($("sidebar"));
