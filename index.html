@@ -8813,7 +8813,12 @@ function showPage(id, push = true) {
   }
 
   if (id === "social-notifications") {
-    ensureSocialServers();
+    if (currentUser && typeof loadServers === "function") {
+      if (!managedServers.length) loadServers({ silent: true }).finally(() => ensureSocialServers());
+      else ensureSocialServers();
+    } else {
+      ensureSocialServers();
+    }
   }
   if (id === "antinuke") {
     try { ensureAntinukeServers(true); } catch (e) { console.error(e); }
@@ -9119,10 +9124,26 @@ function renderSocialServerList() {
 }
 
 async function ensureSocialServers() {
+  const form = $("socialFormPanel");
+  const listPanel = $("socialListPanel");
+  if (!currentUser) {
+    renderSocialServerList();
+    socialMsg("Sign in with Discord to manage social notifications.", "warn");
+    if (form) form.hidden = true;
+    if (listPanel) listPanel.hidden = true;
+    const list = $("socialFeedsList");
+    if (list) list.innerHTML = '<div class="empty">Sign in with Discord to view saved feeds.</div>';
+    return;
+  }
   if (!Array.isArray(managedServers) || !managedServers.length) {
-    if (typeof loadServers === "function") await loadServers(true);
+    if (typeof loadServers === "function") await loadServers({ silent: true });
   }
   renderSocialServerList();
+  if (socialSelectedGuildId) {
+    if (form) form.hidden = false;
+    if (listPanel) listPanel.hidden = false;
+    loadSocialFeeds();
+  }
 }
 
 async function loadSocialFeeds() {
@@ -9134,12 +9155,16 @@ async function loadSocialFeeds() {
   }
   list.innerHTML = '<div class="empty">Loading feeds…</div>';
   try {
-    const res = await fetch(api(`/api/social/feeds?guild_id=${encodeURIComponent(socialSelectedGuildId)}`), {
-      credentials: "include"
-    });
+    if (!currentUser) {
+      list.innerHTML = '<div class="empty">Sign in with Discord to view saved feeds.</div>';
+      return;
+    }
+    const res = await request(`/api/social/feeds?guild_id=${encodeURIComponent(socialSelectedGuildId)}`);
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
-      list.innerHTML = `<div class="empty">${data.error || "Could not load feeds."}</div>`;
+      const msg = data.error || "Could not load feeds.";
+      list.innerHTML = `<div class="empty">${escapeHtml(msg)}</div>`;
+      if (res.status === 401) socialMsg("Session expired. Sign in with Discord again.", "warn");
       return;
     }
     const feeds = Array.isArray(data.feeds) ? data.feeds : [];
@@ -9169,7 +9194,7 @@ async function loadSocialFeeds() {
       del.addEventListener("click", async () => {
         if (!confirm("Delete this feed?")) return;
         try {
-          const r = await fetch(api(`/api/social/feeds/${feed.id}`), { method: "DELETE", credentials: "include" });
+          const r = await request(`/api/social/feeds/${feed.id}`, { method: "DELETE" });
           const d = await r.json().catch(() => ({}));
           if (!r.ok) {
             toast(d.error || "Could not delete feed.", "error");
@@ -9208,15 +9233,18 @@ async function saveSocialFeed() {
   if (!payload.feed_key) return socialMsg("Enter a channel, username, or feed id.", "warn");
   if (!payload.webhook_url) return socialMsg("Paste a Discord webhook URL.", "warn");
   try {
-    const res = await fetch(api("/api/social/feeds"), {
+    if (!currentUser) {
+      socialMsg("Sign in with Discord first.", "warn");
+      return;
+    }
+    const res = await request("/api/social/feeds", {
       method: "POST",
-      credentials: "include",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload)
+      body: payload
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
       socialMsg(data.error || "Could not save feed.", "error");
+      if (res.status === 401) socialMsg("Session expired. Sign in with Discord again.", "warn");
       return;
     }
     socialMsg("Feed saved.", "success");
@@ -9231,15 +9259,18 @@ async function testSocialWebhook() {
   const payload = socialFormPayload();
   if (!payload.webhook_url) return socialMsg("Paste a Discord webhook URL first.", "warn");
   try {
-    const res = await fetch(api("/api/social/test"), {
+    if (!currentUser) {
+      socialMsg("Sign in with Discord first.", "warn");
+      return;
+    }
+    const res = await request("/api/social/test", {
       method: "POST",
-      credentials: "include",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload)
+      body: payload
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
       socialMsg(data.error || "Test send failed.", "error");
+      if (res.status === 401) socialMsg("Session expired. Sign in with Discord again.", "warn");
       return;
     }
     socialMsg("Test embed sent through the webhook.", "success");
