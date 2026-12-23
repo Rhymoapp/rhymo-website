@@ -7293,6 +7293,70 @@ img, video { max-width: 100%; }
   font-weight: 700;
 }
 
+
+/* Welcome polish */
+.welcome-screen {
+  background: #07060d;
+}
+.welcome-title {
+  font-size: clamp(2.6rem, 9vw, 6.2rem);
+  letter-spacing: -0.06em;
+}
+.welcome-title span {
+  background: linear-gradient(120deg, #f5f3ff 0%, #c4b5fd 45%, #a78bfa 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.welcome-copy {
+  max-width: 460px;
+  color: #c4c2d0;
+}
+.welcome-verify {
+  max-width: 360px;
+  border-color: rgba(167, 139, 250, 0.22);
+  background: rgba(18, 16, 32, 0.9);
+  box-shadow: 0 20px 48px rgba(0,0,0,0.35);
+}
+.verify-brand {
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #a78bfa;
+  font-weight: 800;
+  margin-bottom: 10px;
+}
+.welcome-verify-title {
+  font-size: 1.25rem;
+}
+.welcome-verify-copy {
+  color: #b7b4c6;
+  margin-bottom: 14px;
+}
+.welcome-verify-box,
+button.welcome-verify-box {
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 28px !important;
+  min-height: 28px !important;
+  max-width: 28px !important;
+  max-height: 28px !important;
+  border-radius: 6px !important;
+  border-width: 2px;
+}
+.welcome-verify-label {
+  font-size: 15px;
+  color: #eceaf6;
+}
+.welcome-verify-btn {
+  border-radius: 999px;
+  min-width: 160px;
+  padding: 12px 22px;
+}
+.welcome-login {
+  margin-top: 22px;
+}
+
 </style>
 </head>
 <body class="session-checking layout-legacy">
@@ -7309,13 +7373,13 @@ img, video { max-width: 100%; }
 </div>
 <section id="welcomeScreen" class="welcome-screen" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle" aria-hidden="true" hidden>
   <div class="welcome-content">
-    <p class="welcome-eyebrow">Rhymo</p>
-    <h1 id="welcomeTitle" class="welcome-title">Welcome to<br><span>Rhymo.</span></h1>
-    <p class="welcome-copy">Check your servers, bot status, and activity in one place.</p>
+    <p class="welcome-eyebrow">Official site</p>
+    <h1 id="welcomeTitle" class="welcome-title">Welcome to<br><span>Rhymo</span></h1>
+    <p class="welcome-copy">Check status, manage servers, and open your dashboard in one place.</p>
     <div class="welcome-verify" id="welcomeVerifyPanel">
-      <div class="verify-brand">Rhymo Verification</div>
-      <p class="welcome-verify-title">Human check</p>
-      <p class="welcome-verify-copy">Complete a quick check before you continue.</p>
+      <div class="verify-brand">Rhymo</div>
+      <p class="welcome-verify-title">Quick check</p>
+      <p class="welcome-verify-copy">Confirm you are human, then continue.</p>
       <div class="welcome-verify-row" id="welcomeHumanRow">
         <button type="button" class="welcome-verify-box" id="welcomeHumanBox" aria-pressed="false" aria-label="I am human">
           <svg class="tick" viewBox="0 0 24 24" fill="none" stroke="#c4b5fd" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>
